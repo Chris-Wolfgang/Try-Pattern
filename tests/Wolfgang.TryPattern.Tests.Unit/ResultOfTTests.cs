@@ -78,6 +78,34 @@ public class ResultOfTTests
 
 
 
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData(" ")]
+    public void Failure_int_when_passed_invalid_message_throws_ArgumentException(string? message)
+    {
+        // Act & Assert
+        var ex = Assert.Throws<ArgumentException>(() => Result<int>.Failure(message!));
+        Assert.Equal("errorMessage", ex.ParamName);
+        Assert.StartsWith("errorMessage cannot be null, empty, or whitespace.", ex.Message, StringComparison.Ordinal);
+    }
+
+
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData(" ")]
+    public void Failure_string_when_passed_invalid_message_throws_ArgumentException(string? message)
+    {
+        // Act & Assert
+        var ex = Assert.Throws<ArgumentException>(() => Result<string>.Failure(message!));
+        Assert.Equal("errorMessage", ex.ParamName);
+        Assert.StartsWith("errorMessage cannot be null, empty, or whitespace.", ex.Message, StringComparison.Ordinal);
+    }
+
+
+
     [Fact]
     public void Success_Person_sets_properties_correctly()
     {
