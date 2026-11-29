@@ -48,7 +48,7 @@ clean checkout and compare it to what NuGet.org serves.
 ```bash
 git clone https://github.com/Chris-Wolfgang/Try-Pattern.git
 cd Try-Pattern
-git checkout <tag>                         # e.g. v0.3.5
+git checkout <tag>                         # e.g. v0.5.0
 CI=true dotnet build src/Wolfgang.TryPattern \
   -c Release \
   -f net8.0 \
@@ -59,7 +59,9 @@ sha256sum src/Wolfgang.TryPattern/bin/Release/net8.0/Wolfgang.TryPattern.dll
 ### 3. Compare against NuGet.org
 
 ```bash
-curl -LO https://www.nuget.org/api/v2/package/Wolfgang.TryPattern/<version>
+# -o names the file: -O would save it as "<version>", the URL's last segment
+curl -L -o wolfgang.trypattern.<version>.nupkg \
+  https://www.nuget.org/api/v2/package/Wolfgang.TryPattern/<version>
 unzip -p wolfgang.trypattern.<version>.nupkg lib/net8.0/Wolfgang.TryPattern.dll \
   | sha256sum
 ```
@@ -86,10 +88,10 @@ discrepancy issue](#reporting-a-discrepancy) so we can investigate.
 ## Reporting a discrepancy
 
 Open a
-[reproducibility-discrepancy issue](https://github.com/Chris-Wolfgang/Try-Pattern/issues/new?title=Reproducibility+discrepancy+for+v%3CVERSION%3E&labels=reproducibility)
+[reproducibility-discrepancy issue](https://github.com/Chris-Wolfgang/Try-Pattern/issues/new?title=Reproducibility+discrepancy+for+v%3CVERSION%3E&labels=security)
 with, at minimum:
 
-1. The release tag you tried to verify (e.g. `v0.3.5`).
+1. The release tag you tried to verify (e.g. `v0.5.0`).
 2. Your OS + `dotnet --info` output.
 3. The three SHAs (your local build, the extract from NuGet.org, and the
    value from `reproducible-build-manifest.json`).
