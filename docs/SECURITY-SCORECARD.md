@@ -34,37 +34,41 @@ check. Scorecard's rules are strict enough that a single stale
 dependency or transient false positive can drop the score below floor
 while a fix is in flight; hard-gating would produce persistent noise.
 If the score drops below **6.0**, treat as an incident: file an
-`incident` issue and block further release-prep PRs until back above
+issue labelled `security` and block further release-prep PRs until back above
 floor.
 
 ## Baseline
 
-Recorded 2026-10-27 from `https://api.scorecard.dev/projects/github.com/Chris-Wolfgang/Try-Pattern`.
-That is the last result scorecard.dev accepted: every run since has been
-refused because the job that runs Scorecard also had a `run:` step
-(#419). Refresh this table from the first main run after that fix merges.
+Recorded 2026-11-29 from `https://api.scorecard.dev/projects/github.com/Chris-Wolfgang/Try-Pattern`
+(Scorecard v5.7.0, scan of main `f3d44d0`). This is the first refresh since
+the #419 fix let scorecard.dev accept results again; the previous baseline
+(2026-08-19, 6.2/10) predated the workflow hardening.
 
 | Metric | Value |
 |---|---|
-| Scan date | 2026-08-19 |
-| Score | 6.2 /10 |
-| Failed checks (score) | Code-Review (0), Dangerous-Workflow (0), CII-Best-Practices (0), Branch-Protection (0), Signed-Releases (0), Contributors (0); partial: Pinned-Dependencies (6) |
-| Passing checks | 11 at 10/10 (Maintained, Security-Policy, Binary-Artifacts, Dependency-Update-Tool, Token-Permissions, Vulnerabilities, SAST, License, Packaging, Fuzzing, CI-Tests) |
+| Scan date | 2026-11-29 |
+| Score | 7.5 /10 (at the floor) |
+| Failed checks (score) | Code-Review (0), CII-Best-Practices (0), Signed-Releases (0), Contributors (0) |
+| Partial checks (score) | Pinned-Dependencies (7), Branch-Protection (4) |
+| Passing checks | 12 at 10/10 (Security-Policy, Maintained, Dependency-Update-Tool, Binary-Artifacts, Dangerous-Workflow, Token-Permissions, Vulnerabilities, SAST, Fuzzing, Packaging, License, CI-Tests) |
 
 ## Known-acceptable findings
 
-Populated over time. Every entry names the check, the finding, and
-why we accept it rather than fix it. Review annually.
+Every entry names the check, the finding, and why we accept it rather
+than fix it. Review annually. The rationale matches the dismissal reason
+recorded on the Scorecard code-scanning alerts named in each row.
 
 | Check | Finding | Rationale | Reviewed |
 |---|---|---|---|
-| *(none triaged yet; triage the failed checks above once a current scan publishes)* | | | |
+| `Code-Review` | No approved changesets (alert #131) | Solo-maintained library: a second approver is not available. Quality is enforced by the CI gates instead (multi-OS tests, coverage, InspectCode, CodeQL, Semgrep, Copilot review). | 2026-08-19 |
+| `CII-Best-Practices` | No OpenSSF Best Practices badge (alert #133) | The badge is a manual application not warranted for this library's scope; a 0 here is expected. | 2026-08-19 |
+| `Branch-Protection` | Protection "not maximal" (alert #72, false positive) | Scorecard reads the legacy branch-protection API; `main` is protected by repository ruleset 15084801, which Scorecard does not read. | 2026-08-19 |
+| `Token-Permissions` | Job-level `contents: write` in `release.yaml` (2 jobs), `docfx.yaml` and `benchmarks.yaml` (alerts #148-#151) | Each is a single job that pushes to `gh-pages` or uploads release assets; top-level permissions are `contents: read`. The scope cannot be narrower. The current scan scores this check 10. | 2026-08-19 |
+| `Dangerous-Workflow` | `pull_request_target` checking out `refs/pull/*/head` in `pr.yaml` (alerts #73-#79) | Intentional: trusted config is re-fetched from `origin/main`, `persist-credentials: false`, top-level `contents: read`. Documented in the `pr.yaml` header. The current scan scores this check 10. | 2026-08-19 |
 
-Example row (for reference — delete once real entries exist):
-
-| Check | Finding | Rationale | Reviewed |
-|---|---|---|---|
-| `Signed-Releases` | Release artifacts are not signed via cosign / Sigstore | The nupkg + snupkg are signed by nuget.org's own signing pipeline on ingestion, which satisfies consumer verification without an additional sigstore step. Revisit if nuget.org drops that guarantee. | 2026-07-14 |
+Not yet triaged: `Signed-Releases` (0), `Contributors` (0) and
+`Pinned-Dependencies` (7) have no dismissed alert and no recorded
+decision.
 
 ## Relationship to other security work
 
