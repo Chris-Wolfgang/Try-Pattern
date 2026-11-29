@@ -8,10 +8,14 @@
 // Not every fence is compilable at the test-project boundary — the
 // Web API / SqlConnection / EF dbContext examples use frameworks the
 // test project deliberately does not reference. Fences containing
-// obvious external-framework markers (SqlConnection, [ApiController],
-// [HttpGet], dbContext) are SKIPPED with a note; the compilable
-// fences (Quick Start / Combining / Cancellation) are what this file
-// enforces.
+// a SkipMarkers string are SKIPPED. What this file enforces:
+// - README.md: Quick Start (action, function, async), Cancellation
+//   support and Combining Results. Skipped: the Real-World Examples
+//   (SqlConnection, dbContext, [ApiController], orderService.).
+// - docfx_project/docs/*.md (the published pages): every fence except
+//   the ones declaring members (`public Result`) or using a logger.
+// The wrapper class supplies the free names the fences use
+// (httpClient, url, name, ValidateName, ...) as stub members.
 //
 // TFM-guarded to net8+ for Roslyn availability — identical guard to
 // DocExampleCompilationTests.
@@ -57,9 +61,11 @@ public class ReadmeExampleCompilationTests
         "IActionResult",
         "orderService.",
         "emailService.",
-        "httpClient.",
         "ValidateCustomer",
-        "ValidateName",
+        // docfx pages: member declarations cannot go in a method body,
+        // and the "before" example in introduction.md uses an ILogger.
+        "public Result",
+        "logger.",
     };
 
     private static readonly Assembly LibraryAssembly = typeof(Try).Assembly;
@@ -70,23 +76,47 @@ public class ReadmeExampleCompilationTests
         // LocateReadme returns a non-existent path when nothing is found,
         // so ReadAllText throws FileNotFoundException naming it.
         string readmePath = LocateReadme();
-        string content = File.ReadAllText(readmePath);
+        foreach (object[] fence in FencesIn(readmePath))
+        {
+            yield return fence;
+        }
+    }
+
+
+
+    public static IEnumerable<object[]> AllDocfxFences()
+    {
+        string docsDir = Path.Combine(Path.GetDirectoryName(LocateReadme())!, "docfx_project", "docs");
+        // Directory.GetFiles throws DirectoryNotFoundException naming the
+        // path if the docs folder moved, so a move cannot silently
+        // produce zero cases.
+        foreach (string page in Directory.GetFiles(docsDir, "*.md").OrderBy(p => p, StringComparer.Ordinal))
+        {
+            foreach (object[] fence in FencesIn(page))
+            {
+                yield return new[] { Path.GetFileName(page), fence[0], fence[1] };
+            }
+        }
+    }
+
+
+
+    private static IEnumerable<object[]> FencesIn(string markdownPath)
+    {
+        string content = File.ReadAllText(markdownPath);
         // Matches ```csharp\n...content...\n``` — the ``` opener/closer
-        // must be at the start of its own line. `Singleline` lets `.`
+        // must start its own line, after optional indentation (setup.md
+        // nests fences in a numbered list). `Singleline` lets `.`
         // cross newlines; the inner named group is non-greedy to stop
         // at the nearest closing fence. NonBacktracking + ExplicitCapture
         // keep the regex ReDoS-safe on hostile inputs.
         var regex = new Regex(
-            @"^```csharp\s*\r?\n(?<snippet>.*?)\r?\n```",
+            @"^[ \t]*```csharp\s*\r?\n(?<snippet>.*?)\r?\n[ \t]*```",
             RegexOptions.Multiline | RegexOptions.Singleline | RegexOptions.ExplicitCapture | RegexOptions.NonBacktracking);
         int index = 0;
         foreach (Match m in regex.Matches(content))
         {
             string snippet = m.Groups["snippet"].Value;
-            if (string.IsNullOrWhiteSpace(snippet))
-            {
-                continue;
-            }
             if (SkipMarkers.Any(marker => snippet.Contains(marker, StringComparison.Ordinal)))
             {
                 continue;
@@ -97,8 +127,15 @@ public class ReadmeExampleCompilationTests
             // the method-body wrapper below can't contain
             // using-directives (only using-statements with an
             // initializer). Left-over `using` lines are re-added
-            // implicitly by the preamble's imports.
-            snippet = Regex.Replace(snippet, @"^\s*using\s+[\w.]+\s*;\s*\r?\n", "", RegexOptions.Multiline | RegexOptions.NonBacktracking);
+            // implicitly by the preamble's imports. The directive may be
+            // the fence's last line (setup.md's install step is only
+            // `using Wolfgang.TryPattern;`), so the newline is optional;
+            // a fence left empty is then skipped.
+            snippet = Regex.Replace(snippet, @"^\s*using\s+[\w.]+\s*;[ \t]*(\r?\n|$)", "", RegexOptions.Multiline | RegexOptions.ExplicitCapture | RegexOptions.NonBacktracking);
+            if (string.IsNullOrWhiteSpace(snippet))
+            {
+                continue;
+            }
             yield return new object[] { index++, snippet };
         }
     }
@@ -110,14 +147,54 @@ public class ReadmeExampleCompilationTests
     {
         _ = snippet ?? throw new ArgumentNullException(nameof(snippet));
 
+        AssertFenceCompiles
+        (
+            $"README fence #{index}",
+            $"ReadmeFence_{index}",
+            snippet,
+            "Fix the fence in README.md, or if it uses framework types the test project doesn't reference (SqlConnection, ASP.NET Core, EF dbContext), add a marker string to ReadmeExampleCompilationTests.SkipMarkers."
+        );
+    }
+
+
+
+    [Theory]
+    [MemberData(nameof(AllDocfxFences))]
+    public void Docfx_page_fence_compiles(string page, int index, string snippet)
+    {
+        _ = snippet ?? throw new ArgumentNullException(nameof(snippet));
+
+        AssertFenceCompiles
+        (
+            $"docfx_project/docs/{page} fence #{index}",
+            $"DocfxFence_{index}",
+            snippet,
+            $"Fix the fence in docfx_project/docs/{page}, or add the stub it needs to the wrapper in ReadmeExampleCompilationTests.AssertFenceCompiles."
+        );
+    }
+
+
+
+    private static void AssertFenceCompiles(string label, string assemblyName, string snippet, string hint)
+    {
         // Wrap in an async method body so `await` / free-standing
         // statements both compile. Async is superset — synchronous
-        // snippets ignore it.
+        // snippets ignore it. The members after Run are stubs for the
+        // free names the fences use; locals in a fence shadow them.
         string source = $$"""
             {{SnippetPreamble}}
 
-            public class ReadmeFence_{{index}}
+            public class Fence
             {
+                private System.Net.Http.HttpClient httpClient = new();
+                private string url = "https://example.com";
+                private string path = "in.txt";
+                private string tempPath = "temp.txt";
+                private string userInput = "42";
+                private string name = "", email = "";
+                private int age;
+                private CancellationToken cancellationToken;
+
                 public async System.Threading.Tasks.Task Run(
                     System.Collections.Generic.IEnumerable<int> largeDataSet)
                 {
@@ -126,6 +203,11 @@ public class ReadmeExampleCompilationTests
                 }
 
                 private static void Process(int item) { }
+                private static void ProcessResponse(string? response) { }
+                private static void ValidateName(string value) { }
+                private static void ValidateEmail(string value) { }
+                private static void ValidateAge(int value) { }
+                private static Task<int> SomeOperationAsync() => Task.FromResult(0);
             }
             """;
 
@@ -146,7 +228,7 @@ public class ReadmeExampleCompilationTests
         references.Add(MetadataReference.CreateFromFile(LibraryAssembly.Location));
 
         CSharpCompilation compilation = CSharpCompilation.Create(
-            assemblyName: $"ReadmeFence_{index}",
+            assemblyName: assemblyName,
             syntaxTrees: new[] { tree },
             references: references,
             options: new CSharpCompilationOptions(
@@ -164,10 +246,10 @@ public class ReadmeExampleCompilationTests
             errors.Count == 0,
             CompileFailureMessage.Format
             (
-                $"README fence #{index} failed to compile.",
+                $"{label} failed to compile.",
                 errors,
                 snippet,
-                "Fix the fence in README.md, or if it uses framework types the test project doesn't reference (SqlConnection, ASP.NET Core, EF dbContext), add a marker string to ReadmeExampleCompilationTests.SkipMarkers."
+                hint
             )
         );
     }
