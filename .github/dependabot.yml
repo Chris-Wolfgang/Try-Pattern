@@ -29,6 +29,12 @@ updates:
       # deliberate migration, not auto-proposed. Minor/patch still flow.
       - dependency-name: "FsCheck.Xunit"
         update-types: ["version-update:semver-major"]
+      # Microsoft.NET.Test.Sdk 18.x refuses every framework below net8.0, so the Tests.Unit
+      # .NET Framework / net5.0-net7.0 slots keep 17.x by a per-TFM reference that Dependabot
+      # cannot tell apart from the net8.0+ one. The net8.0+ reference and the net10.0-only
+      # Tests.Concurrency project move by hand to each 18.x release.
+      - dependency-name: "Microsoft.NET.Test.Sdk"
+        versions: [">= 18.0.0"]
 
   - package-ecosystem: "nuget"
     directory: "/benchmarks"
