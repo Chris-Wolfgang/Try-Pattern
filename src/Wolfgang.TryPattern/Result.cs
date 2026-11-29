@@ -1,5 +1,6 @@
 using System;
 using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using System.Text;
 
 namespace Wolfgang.TryPattern;
@@ -126,7 +127,7 @@ public class Result
     /// <remarks>
     /// Non-null and non-whitespace whenever <see cref="Failed"/> is <see langword="true"/>; always
     /// <see langword="null"/> when <see cref="Succeeded"/> is <see langword="true"/>. Callers that
-    /// need "empty string on success" can use <c>result.ErrorMessage ?? string.Empty</c>.
+    /// need "empty string on success" can use <c language="csharp">result.ErrorMessage ?? string.Empty</c>.
     /// </remarks>
     public string? ErrorMessage { get; }
 
@@ -163,7 +164,7 @@ public class Result
         {
             if (results[i] == null)
             {
-                throw new ArgumentException($"Element at index {i} is null. The results array must not contain null elements.", nameof(results));
+                throw new ArgumentException($"Element at index {i.ToString(CultureInfo.InvariantCulture)} is null. The results array must not contain null elements.", nameof(results));
             }
 
             if (results[i].Failed)
@@ -187,7 +188,7 @@ public class Result
         {
             if (results[i] == null)
             {
-                throw new ArgumentException($"Element at index {i} is null. The results array must not contain null elements.", nameof(results));
+                throw new ArgumentException($"Element at index {i.ToString(CultureInfo.InvariantCulture)} is null. The results array must not contain null elements.", nameof(results));
             }
 
             if (!results[i].Failed)
@@ -233,7 +234,7 @@ public class Result
         {
             if (results[i] == null)
             {
-                throw new ArgumentException($"Element at index {i} is null. The results array must not contain null elements.", nameof(results));
+                throw new ArgumentException($"Element at index {i.ToString(CultureInfo.InvariantCulture)} is null. The results array must not contain null elements.", nameof(results));
             }
 
             if (results[i].Failed)
@@ -271,7 +272,7 @@ public class Result
         {
             if (results[i] == null)
             {
-                throw new ArgumentException($"Element at index {i} is null. The results array must not contain null elements.", nameof(results));
+                throw new ArgumentException($"Element at index {i.ToString(CultureInfo.InvariantCulture)} is null. The results array must not contain null elements.", nameof(results));
             }
 
             if (results[i].Failed)
@@ -324,7 +325,7 @@ public class Result<T> : Result
     /// string (both canonicalize to <see langword="null"/> on <see cref="Result.ErrorMessage"/>) and
     /// <paramref name="value"/> should be the return value from the function.
     /// If the operation failed, <paramref name="errorMessage"/> must not be null, empty, or whitespace and
-    /// <paramref name="value"/> should be <c>default(T)</c>.
+    /// <paramref name="value"/> should be <c language="csharp">default(T)</c>.
     /// </remarks>
 #if NET5_0_OR_GREATER
     private Result(bool succeeded, string? errorMessage, T? value) : base(succeeded, errorMessage) => _value = value;

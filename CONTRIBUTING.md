@@ -246,6 +246,9 @@ View the complete configuration in [.editorconfig](.editorconfig).
 - Reference related issues in your pull request description.
 - Keep changes focused and atomic - one feature/fix per PR.
 - Update documentation if you change public APIs.
+- If the PR changes anything under `src/`, add a changelog fragment under `changelog/unreleased/`
+  (format in [`changelog/unreleased/README.md`](changelog/unreleased/README.md)). The
+  "Changelog Fragment Check" in `pr.yaml` fails without one unless the PR is labelled `no-changelog`.
 
 ---
 

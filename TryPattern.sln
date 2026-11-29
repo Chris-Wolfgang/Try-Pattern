@@ -110,6 +110,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Wolfgang.TryPattern.Soak", 
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "adr", "adr", "{A95EF5D4-EAFE-4A44-959A-8FB774E80DC2}"
 	ProjectSection(SolutionItems) = preProject
+		docs\adr\0000-record-architecture-decisions.md = docs\adr\0000-record-architecture-decisions.md
 		docs\adr\0001-pinned-assembly-version-for-binding-stability.md = docs\adr\0001-pinned-assembly-version-for-binding-stability.md
 		docs\adr\0002-per-tfm-publicapi-split.md = docs\adr\0002-per-tfm-publicapi-split.md
 		docs\adr\0003-operationcanceledexception-always-rethrown.md = docs\adr\0003-operationcanceledexception-always-rethrown.md
