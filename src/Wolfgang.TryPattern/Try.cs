@@ -14,12 +14,12 @@ namespace Wolfgang.TryPattern;
 /// When an exception is caught, the failed <see cref="Result"/>'s <see cref="Result.ErrorMessage"/>
 /// is the exception's <see cref="Exception.Message"/>. If that message is null, empty, or
 /// whitespace (which <see cref="Result.Failure(string)"/> would reject), the exception's type
-/// name (for example <c>InvalidOperationException</c>) is used instead, so these methods never
-/// throw from inside their own <c>catch</c> block.
+/// name (for example <c language="csharp">InvalidOperationException</c>) is used instead, so these methods never
+/// throw from inside their own <see langword="catch"/> block.
 /// <para>
-/// The synchronous <c>Run</c> overloads capture every exception, including
+/// The synchronous <c language="csharp">Run</c> overloads capture every exception, including
 /// <see cref="OperationCanceledException"/>, as a failed <see cref="Result"/>. The
-/// <c>RunAsync</c> overloads rethrow <see cref="OperationCanceledException"/> instead, so
+/// <c language="csharp">RunAsync</c> overloads rethrow <see cref="OperationCanceledException"/> instead, so
 /// cancellation reaches the caller.
 /// </para>
 /// </remarks>
@@ -41,7 +41,7 @@ public static class Try
     /// </remarks>
     /// <exception cref="ArgumentNullException"><paramref name="action"/> is null.</exception>
     /// <example>
-    /// <code>
+    /// <code language="csharp">
     /// Result result = Try.Run(() => File.Delete("temp.txt"));
     /// if (result.Failed)
     /// {
@@ -80,18 +80,18 @@ public static class Try
     /// (or its type name when the message is null, empty, or whitespace; see <see cref="Try"/>).
     /// </returns>
     /// <remarks>
-    /// An <c>async</c> lambda passed here is not awaited: <typeparamref name="T"/> is inferred as
+    /// An <see langword="async"/> lambda passed here is not awaited: <typeparamref name="T"/> is inferred as
     /// <see cref="Task"/>, so the result is a successful <see cref="Result{T}"/> wrapping the
     /// still-running task and any exception it later throws is not captured. Use
     /// <see cref="RunAsync(Func{Task}, CancellationToken)"/> for asynchronous work.
     /// <para>
     /// Every exception, including <see cref="OperationCanceledException"/>, becomes a failed
-    /// <see cref="Result{T}"/>; the <c>RunAsync</c> overloads rethrow cancellation instead.
+    /// <see cref="Result{T}"/>; the <c language="csharp">RunAsync</c> overloads rethrow cancellation instead.
     /// </para>
     /// </remarks>
     /// <exception cref="ArgumentNullException"><paramref name="function"/> is null.</exception>
     /// <example>
-    /// <code>
+    /// <code language="csharp">
     /// Result&lt;int&gt; result = Try.Run(() => int.Parse("42"));
     /// if (result.Succeeded)
     /// {
@@ -162,13 +162,13 @@ public static class Try
     /// <paramref name="action"/> started, or because <paramref name="action"/> itself observed
     /// the token and threw).</exception>
     /// <remarks>
-    /// A non-<c>async</c> lambda whose end cannot be reached (an endless loop, a bare
-    /// <c>throw</c>) binds to <see cref="RunAsync(Func{Task}, CancellationToken)"/> instead,
+    /// A non-<see langword="async"/> lambda whose end cannot be reached (an endless loop, a bare
+    /// <see langword="throw"/>) binds to <see cref="RunAsync(Func{Task}, CancellationToken)"/> instead,
     /// which runs it on the caller's thread. Cast such a lambda to <see cref="Action"/> to run it
     /// here, on the thread pool.
     /// </remarks>
     /// <example>
-    /// <code>
+    /// <code language="csharp">
     /// using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
     /// Result result = await Try.RunAsync(
     ///     () =>
@@ -229,24 +229,24 @@ public static class Try
     /// </returns>
     /// <remarks>
     /// <para>
-    /// This is the overload an <c>async</c> lambda with no return value binds to. Without it such a
-    /// lambda would bind to <see cref="RunAsync(Action, CancellationToken)"/> as an <c>async void</c>
+    /// This is the overload an <see langword="async"/> lambda with no return value binds to. Without it such a
+    /// lambda would bind to <see cref="RunAsync(Action, CancellationToken)"/> as an <c language="csharp">async void</c>
     /// delegate, which reports success before the work finishes and lets its exception escape.
     /// </para>
     /// <para>
     /// <paramref name="function"/> is invoked on the caller's thread, not through
     /// <see cref="Task.Run(Func{Task}, CancellationToken)"/>: everything before its first
-    /// <c>await</c> runs synchronously, and this method does not return until then. C# also binds
-    /// a non-<c>async</c> lambda whose end cannot be reached to this overload rather than to the
+    /// <see langword="await"/> runs synchronously, and this method does not return until then. C# also binds
+    /// a non-<see langword="async"/> lambda whose end cannot be reached to this overload rather than to the
     /// <see cref="Action"/> one, for example an endless worker loop
-    /// (<c>() =&gt; { while (true) { token.ThrowIfCancellationRequested(); Work(); } }</c>) or a
-    /// bare <c>() =&gt; throw ...</c>. Such a loop then blocks the caller until it ends. To run it
+    /// (<c language="csharp">() =&gt; { while (true) { token.ThrowIfCancellationRequested(); Work(); } }</c>) or a
+    /// bare <c language="csharp">() =&gt; throw ...</c>. Such a loop then blocks the caller until it ends. To run it
     /// on the thread pool, cast it to <see cref="Action"/>:
-    /// <c>Try.RunAsync((Action)(() =&gt; { ... }), token)</c>.
+    /// <c language="csharp">Try.RunAsync((Action)(() =&gt; { ... }), token)</c>.
     /// </para>
     /// <para>
     /// Because several overloads take a single delegate, a literal <see langword="null"/> argument is
-    /// ambiguous; cast it, as in <c>Try.RunAsync((Action)null!)</c>.
+    /// ambiguous; cast it, as in <c language="csharp">Try.RunAsync((Action)null!)</c>.
     /// </para>
     /// </remarks>
     /// <exception cref="ArgumentNullException"><paramref name="function"/> is null.</exception>
@@ -256,7 +256,7 @@ public static class Try
     /// <see cref="OperationCanceledException"/> escape.
     /// </exception>
     /// <example>
-    /// <code>
+    /// <code language="csharp">
     /// Result result = await Try.RunAsync(async () =>
     /// {
     ///     await File.WriteAllTextAsync("out.txt", "data");

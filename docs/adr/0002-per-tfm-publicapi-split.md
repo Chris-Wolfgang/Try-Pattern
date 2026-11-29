@@ -84,6 +84,3 @@ matches by filename, not path — the folder is the disambiguator.
   in the failing TFM slice.
 - **The pattern is fleet-wide** — every Wolfgang.* library that
   multi-targets both modern and legacy TFMs uses the same split.
-  See the `reference_publicapi_per_tfm_split` memory for the pattern
-  validation history and the RS0017 recovery process when the
-  manifest text drifts.

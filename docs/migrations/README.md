@@ -19,8 +19,7 @@ that is exactly the cost this convention exists to avoid.
 migration guide isn't ready, the release isn't ready.
 
 The guide's PR base branch is the same one that carries the MAJOR bump
-(typically `vNext` or a per-cycle release branch, per the
-per-repo-release-pilot skill).
+(`main`, the branch releases are cut from).
 
 ## File naming
 

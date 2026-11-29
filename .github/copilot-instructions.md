@@ -36,7 +36,7 @@ This is a C# library that implements the Try Pattern - a design pattern where co
 
 ### Naming Conventions
 - Use PascalCase for public methods and properties
-- Use camelCase for private fields and parameters
+- Use `_camelCase` for private fields and camelCase for parameters
 - Use descriptive names that clearly indicate purpose
 
 ### Method Structure
@@ -58,8 +58,11 @@ public async Task<Result<Order?>> GetOrderAsync(string orderId)
     }
     
     // Use Try.RunAsync for operations that may fail
-    var result = await Try.RunAsync(async () => {
-        // Implementation that may throw
+    // The lambda returns a value, so this binds to Try.RunAsync<T>(Func<Task<T>>);
+    // an async lambda with no return value would bind to Func<Task> and yield Result.
+    var result = await Try.RunAsync(async () =>
+    {
+        return await LoadOrderAsync(orderId);
     });
     
     return result;
@@ -114,7 +117,7 @@ public async Task RunAsync_Func_when_file_does_not_exist_returns_failed_Result()
     var nonExistentFile = "does-not-exist.txt";
     
     // Act
-    var result = await Try.RunAsync(() => File.ReadAllTextAsync(nonExistentFile));
+    var result = await Try.RunAsync(() => File.ReadAllTextAsync(nonExistentFile, TestCancellation.Token));
     
     // Assert
     Assert.False(result.Succeeded);
