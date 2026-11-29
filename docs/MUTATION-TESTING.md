@@ -30,6 +30,9 @@ consecutive `stryker.yaml` runs (2026-11-27 to 2026-11-29, ending with
 the weekly run 46232813098 on main `f3d44d0`) all reported a mutation
 score of 92.24%; 92 - 3 = 89 under the policy below.
 
+Stryker requires `high >= low >= break`, so `low` moved from 75 to 90
+and `high` from 90 to 95 with it (they only colour the report).
+
 **Ratchet-up policy**: once we have 2–3 consecutive PR / weekly runs
 showing an observed score of X%, bump the break threshold to `X - 3`
 (3-point jitter tolerance) in a follow-up PR. Never lower the
