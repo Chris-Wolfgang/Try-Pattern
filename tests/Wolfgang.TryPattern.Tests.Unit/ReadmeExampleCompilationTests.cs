@@ -94,7 +94,7 @@ public class ReadmeExampleCompilationTests
         {
             foreach (object[] fence in FencesIn(page))
             {
-                yield return new object[] { Path.GetFileName(page), fence[0], fence[1] };
+                yield return new[] { Path.GetFileName(page), fence[0], fence[1] };
             }
         }
     }
@@ -131,7 +131,7 @@ public class ReadmeExampleCompilationTests
             // the fence's last line (setup.md's install step is only
             // `using Wolfgang.TryPattern;`), so the newline is optional;
             // a fence left empty is then skipped.
-            snippet = Regex.Replace(snippet, @"^\s*using\s+[\w.]+\s*;[ \t]*(\r?\n|$)", "", RegexOptions.Multiline | RegexOptions.NonBacktracking);
+            snippet = Regex.Replace(snippet, @"^\s*using\s+[\w.]+\s*;[ \t]*(\r?\n|$)", "", RegexOptions.Multiline | RegexOptions.ExplicitCapture | RegexOptions.NonBacktracking);
             if (string.IsNullOrWhiteSpace(snippet))
             {
                 continue;
