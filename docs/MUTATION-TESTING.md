@@ -25,8 +25,13 @@ merge.
 
 ## The break threshold
 
-Current: **60%**. This is a conservative starting floor while we
-establish a stable observed score across a few CI runs.
+Current: **89%**. Raised from the 60% starting floor after five
+consecutive `stryker.yaml` runs (2026-11-27 to 2026-11-29, ending with
+the weekly run 46232813098 on main `f3d44d0`) all reported a mutation
+score of 92.24%; 92 - 3 = 89 under the policy below.
+
+Stryker requires `high >= low >= break`, so `low` moved from 75 to 90
+and `high` from 90 to 95 with it (they only colour the report).
 
 **Ratchet-up policy**: once we have 2–3 consecutive PR / weekly runs
 showing an observed score of X%, bump the break threshold to `X - 3`
@@ -50,6 +55,27 @@ Fix by adding the missing test — do not suppress the mutant unless it
 is a genuine equivalent mutant (a mutation that changes source but not
 observable behaviour). Equivalent mutants are rare and require a
 justification comment.
+
+### Triage of the 2026-11-29 report (main `f3d44d0`)
+
+The weekly run 46232813098 reported 8 survivors and 1 NoCoverage mutant:
+
+| Location | Mutation | Outcome |
+|---|---|---|
+| `Result.cs:52` | message string → `""` (success ctor) | test added (#589) |
+| `Result.cs:66` | message string → `""` (failure ctor) | test added (#589) |
+| `Result.cs:84` | `Failure` guard → `false` | test added (#589) |
+| `Result.cs:85` | `Failure` message → `""` | test added (#589) |
+| `Result.cs:345` | `Result<T>.Failure` guard → `false` | test added (#588) |
+| `Result.cs:346` | `Result<T>.Failure` message → `""` (NoCoverage) | test added (#588) |
+| `Try.cs:194` | `ConfigureAwait(false)` → `true` | equivalent |
+| `Try.cs:287` | `ConfigureAwait(false)` → `true` | equivalent |
+| `Try.cs:345` | `ConfigureAwait(false)` → `true` | equivalent |
+
+The three `ConfigureAwait` mutants are equivalent under test: the test
+runner has no `SynchronizationContext`, so resuming on the captured
+context and resuming on the thread pool behave the same. `false` stays
+because library code must not capture a caller's UI or request context.
 
 ## Local run
 

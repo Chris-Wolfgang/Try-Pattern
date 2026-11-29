@@ -115,6 +115,38 @@ public class ResultTests
 
 
 
+    [Theory]
+    [InlineData(null)]
+    [InlineData(" ")]
+    [InlineData("")]
+    public void Failure_when_passed_invalid_message_throws_with_factory_message(string? message)
+    {
+        // The factory has its own guard; without it the protected ctor would
+        // throw instead, with a different message.
+        var ex = Assert.Throws<ArgumentException>(() => Result.Failure(message!));
+        Assert.StartsWith("errorMessage cannot be null, empty, or whitespace.", ex.Message, StringComparison.Ordinal);
+    }
+
+
+
+    [Fact]
+    public void Ctor_when_passed_true_and_message_throws_with_success_message()
+    {
+        var ex = Assert.Throws<ArgumentException>(() => new TestResult(succeeded: true, "Test error"));
+        Assert.StartsWith("A successful result cannot have an error message.", ex.Message, StringComparison.Ordinal);
+    }
+
+
+
+    [Fact]
+    public void Ctor_when_passed_false_and_no_message_throws_with_failure_message()
+    {
+        var ex = Assert.Throws<ArgumentException>(() => new TestResult(succeeded: false, null));
+        Assert.StartsWith("A failed result must have an error message.", ex.Message, StringComparison.Ordinal);
+    }
+
+
+
     [Fact]
     public void AllSucceeded_when_passed_null_throws_ArgumentNullException()
     {
