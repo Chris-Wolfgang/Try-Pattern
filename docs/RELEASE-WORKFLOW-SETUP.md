@@ -6,7 +6,7 @@ This guide explains how to configure a repository to use the standard `release.y
 
 The release workflow triggers when you **publish a GitHub Release** and implements a comprehensive validation and automatic deployment process that:
 - ✅ Tests all target frameworks per test project on Windows
-- ✅ Enforces the two-tier coverage gate: 90% for production assemblies (`CODECOV_MINIMUM`) and 100% for test assemblies (`CODECOV_TEST_MINIMUM`)
+- ✅ Enforces the two-tier coverage gate: 95% for production assemblies (`CODECOV_MINIMUM`) and 100% for test assemblies (`CODECOV_TEST_MINIMUM`)
 - ✅ Validates NuGet package integrity with smoke tests
 - ✅ Automatically publishes to NuGet.org after validation passes
 - ✅ Eliminates duplicate build work for faster releases
@@ -76,7 +76,7 @@ The workflow triggers automatically when the release is published.
 
 1. **Job 1: validate-release** (3-10 minutes)
    - Runs all framework tests with coverage
-   - Enforces the coverage gate (90% production, 100% test assemblies)
+   - Enforces the coverage gate (95% production, 100% test assemblies)
    - Uploads coverage report
    - ✅ Auto-passes if tests succeed
 
@@ -159,7 +159,7 @@ The workflow triggers automatically when the release is published.
 Before creating a production GitHub Release (e.g., `v1.0.0`):
 
 - [ ] All tests pass on all platforms (pr.yaml workflow)
-- [ ] Code coverage meets the gate (90% production, 100% test assemblies)
+- [ ] Code coverage meets the gate (95% production, 100% test assemblies)
 - [ ] Security scan shows no critical issues
 - [ ] Version numbers updated in `.csproj` files
 - [ ] `CHANGELOG.md` updated with release notes (if applicable)
@@ -192,7 +192,7 @@ Before creating a production GitHub Release (e.g., `v1.0.0`):
 │  • Restore & Build                                          │
 │  • Test all frameworks (net5.0-10.0, net462-481)           │
 │  • Collect coverage                                         │
-│  • Enforce coverage gate (90% src / 100% tests)             │
+│  • Enforce coverage gate (95% src / 100% tests)             │
 │  • Upload coverage artifacts                                │
 └─────────────────────────────────────────────────────────────┘
                             │
@@ -240,7 +240,7 @@ Before creating a production GitHub Release (e.g., `v1.0.0`):
 | Issue | Before | After |
 |-------|--------|-------|
 | **Framework Coverage** | Default framework only | All frameworks (net5.0-10.0, net462-481) |
-| **Code Coverage** | Not enforced | 90% src / 100% test assemblies enforced |
+| **Code Coverage** | Not enforced | 95% src / 100% test assemblies enforced |
 | **Package Validation** | None | Smoke test installation |
 | **Deployment** | Incomplete publish script | Automatic publishing after validation |
 | **Publish Credential** | Long-lived API key | OIDC Trusted Publishing, no standing secret |
