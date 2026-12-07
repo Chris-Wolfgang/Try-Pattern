@@ -16,17 +16,23 @@
       <meta name="docfx:rel" content="../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/Chris-Wolfgang/Try-Pattern/new/v0.5.0/apiSpec/new?filename=Wolfgang_TryPattern_Result.md&amp;value=---%0Auid%3A%20Wolfgang.TryPattern.Result%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">
+      <meta name="docfx:docurl" content="https://github.com/Chris-Wolfgang/Try-Pattern/new/v0.6.0/apiSpec/new?filename=Wolfgang_TryPattern_Result.md&amp;value=---%0Auid%3A%20Wolfgang.TryPattern.Result%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">
       <meta name="loc:inThisArticle" content="In this article">
       <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
       <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
       <meta name="loc:tocFilter" content="Filter by title">
       <meta name="loc:nextArticle" content="Next">
       <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
       <meta name="loc:themeLight" content="Light">
       <meta name="loc:themeDark" content="Dark">
       <meta name="loc:themeAuto" content="Auto">
       <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
       <meta name="loc:copy" content="Copy">
       <meta name="loc:downloadPdf" content="Download PDF">
 
@@ -75,7 +81,8 @@
 
 
   <h1 id="Wolfgang_TryPattern_Result" data-uid="Wolfgang.TryPattern.Result" class="text-break">
-Class Result  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/Try-Pattern/blob/v0.5.0/src/Wolfgang.TryPattern/Result.cs/#L18"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">Class Result</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Try-Pattern/blob/v0.6.0/src/Wolfgang.TryPattern/Result.cs/#L19"><i class="bi bi-code-slash"></i></a>
   </h1>
 
   <div class="facts text-secondary">
@@ -151,15 +158,15 @@ from validation helpers, repository methods, and other service-layer code.</p>
 </h2>
 
 
-  <a id="Wolfgang_TryPattern_Result__ctor_" data-uid="Wolfgang.TryPattern.Result.#ctor*"></a>
+  <a id="Wolfgang_TryPattern_Result__ctor_" data-uid="Wolfgang.TryPattern.Result.#ctor*" data-overload></a>
 
   <h3 id="Wolfgang_TryPattern_Result__ctor_System_Boolean_System_String_" data-uid="Wolfgang.TryPattern.Result.#ctor(System.Boolean,System.String)">
-  Result(bool, string?)
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/Try-Pattern/blob/v0.5.0/src/Wolfgang.TryPattern/Result.cs/#L33"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">Result(bool, string?)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Try-Pattern/blob/v0.6.0/src/Wolfgang.TryPattern/Result.cs/#L41"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>Initializes a new instance of the Result class with the specified success status and
-exception information.</p>
+  <div class="markdown level1 summary"><p>Initializes a new instance of the <a class="xref" href="Wolfgang.TryPattern.Result.html">Result</a> class with the specified success
+status and error message.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
@@ -189,7 +196,10 @@ if the operation was successful; otherwise, <a href="https://learn.microsoft.com
   <div class="markdown level1 remarks"><p>If the operation was successful, <code class="paramref">errorMessage</code> must be null or an empty
 string; both canonicalize to <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a> on the constructed instance's
 <a class="xref" href="Wolfgang.TryPattern.Result.html#Wolfgang_TryPattern_Result_ErrorMessage">ErrorMessage</a>. If the operation failed, <code class="paramref">errorMessage</code> must
-not be null, empty, or whitespace.</p>
+not be null, empty, or whitespace.
+The public factories (<a class="xref" href="Wolfgang.TryPattern.Result.html#Wolfgang_TryPattern_Result_Failure_System_String_">Failure(string)</a>, <a class="xref" href="Wolfgang.TryPattern.Result-1.html#Wolfgang_TryPattern_Result_1_Failure_System_String_">Failure(string)</a>)
+validate their argument before calling this constructor, so these checks are only reachable
+from a derived type's constructor.</p>
 </div>
 
 
@@ -199,11 +209,11 @@ not be null, empty, or whitespace.</p>
 </h2>
 
 
-  <a id="Wolfgang_TryPattern_Result_ErrorMessage_" data-uid="Wolfgang.TryPattern.Result.ErrorMessage*"></a>
+  <a id="Wolfgang_TryPattern_Result_ErrorMessage_" data-uid="Wolfgang.TryPattern.Result.ErrorMessage*" data-overload></a>
 
   <h3 id="Wolfgang_TryPattern_Result_ErrorMessage" data-uid="Wolfgang.TryPattern.Result.ErrorMessage">
-  ErrorMessage
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/Try-Pattern/blob/v0.5.0/src/Wolfgang.TryPattern/Result.cs/#L128"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">ErrorMessage</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Try-Pattern/blob/v0.6.0/src/Wolfgang.TryPattern/Result.cs/#L132"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets the error message describing why the operation failed, or <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a> if the
@@ -237,11 +247,11 @@ need &quot;empty string on success&quot; can use <code>result.ErrorMessage ?? st
 
 
 
-  <a id="Wolfgang_TryPattern_Result_Failed_" data-uid="Wolfgang.TryPattern.Result.Failed*"></a>
+  <a id="Wolfgang_TryPattern_Result_Failed_" data-uid="Wolfgang.TryPattern.Result.Failed*" data-overload></a>
 
   <h3 id="Wolfgang_TryPattern_Result_Failed" data-uid="Wolfgang.TryPattern.Result.Failed">
-  Failed
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/Try-Pattern/blob/v0.5.0/src/Wolfgang.TryPattern/Result.cs/#L115"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">Failed</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Try-Pattern/blob/v0.6.0/src/Wolfgang.TryPattern/Result.cs/#L119"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets a value indicating whether the operation failed.</p>
@@ -273,11 +283,11 @@ need &quot;empty string on success&quot; can use <code>result.ErrorMessage ?? st
 
 
 
-  <a id="Wolfgang_TryPattern_Result_Succeeded_" data-uid="Wolfgang.TryPattern.Result.Succeeded*"></a>
+  <a id="Wolfgang_TryPattern_Result_Succeeded_" data-uid="Wolfgang.TryPattern.Result.Succeeded*" data-overload></a>
 
   <h3 id="Wolfgang_TryPattern_Result_Succeeded" data-uid="Wolfgang.TryPattern.Result.Succeeded">
-  Succeeded
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/Try-Pattern/blob/v0.5.0/src/Wolfgang.TryPattern/Result.cs/#L106"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">Succeeded</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Try-Pattern/blob/v0.6.0/src/Wolfgang.TryPattern/Result.cs/#L110"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets a value indicating whether the operation completed successfully.</p>
@@ -313,11 +323,11 @@ need &quot;empty string on success&quot; can use <code>result.ErrorMessage ?? st
 </h2>
 
 
-  <a id="Wolfgang_TryPattern_Result_AllSucceeded_" data-uid="Wolfgang.TryPattern.Result.AllSucceeded*"></a>
+  <a id="Wolfgang_TryPattern_Result_AllSucceeded_" data-uid="Wolfgang.TryPattern.Result.AllSucceeded*" data-overload></a>
 
   <h3 id="Wolfgang_TryPattern_Result_AllSucceeded_Wolfgang_TryPattern_Result___" data-uid="Wolfgang.TryPattern.Result.AllSucceeded(Wolfgang.TryPattern.Result[])">
-  AllSucceeded(params Result[]?)
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/Try-Pattern/blob/v0.5.0/src/Wolfgang.TryPattern/Result.cs/#L260"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">AllSucceeded(params Result[]?)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Try-Pattern/blob/v0.6.0/src/Wolfgang.TryPattern/Result.cs/#L264"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Returns true if all the specified <a class="xref" href="Wolfgang.TryPattern.Result.html">Result</a>s indicate success.</p>
@@ -363,11 +373,11 @@ element has already failed.</p>
 
 
 
-  <a id="Wolfgang_TryPattern_Result_AnyFailed_" data-uid="Wolfgang.TryPattern.Result.AnyFailed*"></a>
+  <a id="Wolfgang_TryPattern_Result_AnyFailed_" data-uid="Wolfgang.TryPattern.Result.AnyFailed*" data-overload></a>
 
   <h3 id="Wolfgang_TryPattern_Result_AnyFailed_Wolfgang_TryPattern_Result___" data-uid="Wolfgang.TryPattern.Result.AnyFailed(Wolfgang.TryPattern.Result[])">
-  AnyFailed(params Result[]?)
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/Try-Pattern/blob/v0.5.0/src/Wolfgang.TryPattern/Result.cs/#L222"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">AnyFailed(params Result[]?)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Try-Pattern/blob/v0.6.0/src/Wolfgang.TryPattern/Result.cs/#L226"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Returns true if any of the specified <a class="xref" href="Wolfgang.TryPattern.Result.html">Result</a>s indicate a failure.
@@ -414,11 +424,11 @@ element has already failed.</p>
 
 
 
-  <a id="Wolfgang_TryPattern_Result_Failure_" data-uid="Wolfgang.TryPattern.Result.Failure*"></a>
+  <a id="Wolfgang_TryPattern_Result_Failure_" data-uid="Wolfgang.TryPattern.Result.Failure*" data-overload></a>
 
   <h3 id="Wolfgang_TryPattern_Result_Failure_System_String_" data-uid="Wolfgang.TryPattern.Result.Failure(System.String)">
-  Failure(string)
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/Try-Pattern/blob/v0.5.0/src/Wolfgang.TryPattern/Result.cs/#L76"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">Failure(string)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Try-Pattern/blob/v0.6.0/src/Wolfgang.TryPattern/Result.cs/#L84"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Creates a failed <a class="xref" href="Wolfgang.TryPattern.Result.html">Result</a> with the specified error message.</p>
@@ -459,11 +469,11 @@ element has already failed.</p>
 
 
 
-  <a id="Wolfgang_TryPattern_Result_Flatten_" data-uid="Wolfgang.TryPattern.Result.Flatten*"></a>
+  <a id="Wolfgang_TryPattern_Result_Flatten_" data-uid="Wolfgang.TryPattern.Result.Flatten*" data-overload></a>
 
   <h3 id="Wolfgang_TryPattern_Result_Flatten_Wolfgang_TryPattern_Result___" data-uid="Wolfgang.TryPattern.Result.Flatten(Wolfgang.TryPattern.Result[])">
-  Flatten(params Result[]?)
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/Try-Pattern/blob/v0.5.0/src/Wolfgang.TryPattern/Result.cs/#L146"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">Flatten(params Result[]?)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Try-Pattern/blob/v0.6.0/src/Wolfgang.TryPattern/Result.cs/#L150"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Takes zero or more <a class="xref" href="Wolfgang.TryPattern.Result.html">Result</a>s and flattens them into a single <a class="xref" href="Wolfgang.TryPattern.Result.html">Result</a>.</p>
@@ -486,7 +496,7 @@ element has already failed.</p>
     <dt><a class="xref" href="Wolfgang.TryPattern.Result.html">Result</a></dt>
     <dd><p>If all the <a class="xref" href="Wolfgang.TryPattern.Result.html">Result</a>s were successful (or the array is empty) the return value
 is a successful <a class="xref" href="Wolfgang.TryPattern.Result.html">Result</a>. If one or more failed, the return value is a failed
-<a class="xref" href="Wolfgang.TryPattern.Result.html">Result</a> and the ErrorMessage property will contain the errors from each failed
+<a class="xref" href="Wolfgang.TryPattern.Result.html">Result</a> and the <a class="xref" href="Wolfgang.TryPattern.Result.html#Wolfgang_TryPattern_Result_ErrorMessage">ErrorMessage</a> property will contain the errors from each failed
 <a class="xref" href="Wolfgang.TryPattern.Result.html">Result</a> separated by a newline character.</p>
 </dd>
   </dl>
@@ -510,11 +520,11 @@ is a successful <a class="xref" href="Wolfgang.TryPattern.Result.html">Result</a
 
 
 
-  <a id="Wolfgang_TryPattern_Result_Success_" data-uid="Wolfgang.TryPattern.Result.Success*"></a>
+  <a id="Wolfgang_TryPattern_Result_Success_" data-uid="Wolfgang.TryPattern.Result.Success*" data-overload></a>
 
   <h3 id="Wolfgang_TryPattern_Result_Success" data-uid="Wolfgang.TryPattern.Result.Success">
-  Success()
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/Try-Pattern/blob/v0.5.0/src/Wolfgang.TryPattern/Result.cs/#L97"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">Success()</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Try-Pattern/blob/v0.6.0/src/Wolfgang.TryPattern/Result.cs/#L101"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Creates a successful <a class="xref" href="Wolfgang.TryPattern.Result.html">Result</a>.</p>
@@ -553,7 +563,7 @@ returns the same object, so two successful results will be reference-equal.</p>
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/Chris-Wolfgang/Try-Pattern/blob/v0.5.0/src/Wolfgang.TryPattern/Result.cs/#L18" class="edit-link">Edit this page</a>
+          <a href="https://github.com/Chris-Wolfgang/Try-Pattern/blob/v0.6.0/src/Wolfgang.TryPattern/Result.cs/#L19" class="edit-link">Edit this page</a>
         </div>
 
 

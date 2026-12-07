@@ -241,6 +241,15 @@ references:
   fullName.vb: Wolfgang.TryPattern.Try.RunAsync(System.Action, System.Threading.CancellationToken)
   nameWithType: Try.RunAsync(Action?, CancellationToken)
   nameWithType.vb: Try.RunAsync(Action, CancellationToken)
+- uid: Wolfgang.TryPattern.Try.RunAsync(System.Func{System.Threading.Tasks.Task},System.Threading.CancellationToken)
+  name: RunAsync(Func<Task>?, CancellationToken)
+  href: api/Wolfgang.TryPattern.Try.html#Wolfgang_TryPattern_Try_RunAsync_System_Func_System_Threading_Tasks_Task__System_Threading_CancellationToken_
+  commentId: M:Wolfgang.TryPattern.Try.RunAsync(System.Func{System.Threading.Tasks.Task},System.Threading.CancellationToken)
+  name.vb: RunAsync(Func(Of Task), CancellationToken)
+  fullName: Wolfgang.TryPattern.Try.RunAsync(System.Func<System.Threading.Tasks.Task>?, System.Threading.CancellationToken)
+  fullName.vb: Wolfgang.TryPattern.Try.RunAsync(System.Func(Of System.Threading.Tasks.Task), System.Threading.CancellationToken)
+  nameWithType: Try.RunAsync(Func<Task>?, CancellationToken)
+  nameWithType.vb: Try.RunAsync(Func(Of Task), CancellationToken)
 - uid: Wolfgang.TryPattern.Try.RunAsync*
   name: RunAsync
   href: api/Wolfgang.TryPattern.Try.html#Wolfgang_TryPattern_Try_RunAsync_

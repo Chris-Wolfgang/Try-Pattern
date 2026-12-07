@@ -1,0 +1,48 @@
+Summary
+  Generated on: 12/7/2026 - 11:40:52 PM
+  Coverage date: 12/7/2026 - 11:40:39 PM - 12/7/2026 - 11:40:48 PM
+  Parser: MultiReport (2x Cobertura)
+  Assemblies: 3
+  Classes: 22
+  Files: 21
+  Line coverage: 100%
+  Covered lines: 1345
+  Uncovered lines: 0
+  Coverable lines: 1345
+  Total lines: 3947
+  Branch coverage: 82.1% (225 of 274)
+  Covered branches: 225
+  Total branches: 274
+  Method coverage: 100% (221 of 221)
+  Full method coverage: 100% (221 of 221)
+  Covered methods: 221
+  Fully covered methods: 221
+  Total methods: 221
+
+Wolfgang.TryPattern                                               100%
+  Wolfgang.TryPattern.Result                                      100%
+  Wolfgang.TryPattern.Result<T>                                   100%
+  Wolfgang.TryPattern.Try                                         100%
+
+Wolfgang.TryPattern.Tests.Concurrency                             100%
+  Wolfgang.TryPattern.Tests.Concurrency.ConcurrencyStressTests    100%
+
+Wolfgang.TryPattern.Tests.Unit                                    100%
+  Wolfgang.TryPattern.Tests.Unit.AotSmokeCoverageTests            100%
+  Wolfgang.TryPattern.Tests.Unit.CompileFailureMessage            100%
+  Wolfgang.TryPattern.Tests.Unit.CompileFailureMessageTests       100%
+  Wolfgang.TryPattern.Tests.Unit.DocExampleCompilationTests       100%
+  Wolfgang.TryPattern.Tests.Unit.GlobalizationInvarianceTests     100%
+  Wolfgang.TryPattern.Tests.Unit.Person                           100%
+  Wolfgang.TryPattern.Tests.Unit.PropertyTests                    100%
+  Wolfgang.TryPattern.Tests.Unit.ReadmeExampleCompilationTests    100%
+  Wolfgang.TryPattern.Tests.Unit.ResultOfTTests                   100%
+  Wolfgang.TryPattern.Tests.Unit.ResultTests                      100%
+  Wolfgang.TryPattern.Tests.Unit.RunActionTests                   100%
+  Wolfgang.TryPattern.Tests.Unit.RunAsyncActionTests              100%
+  Wolfgang.TryPattern.Tests.Unit.RunAsyncFuncTaskTests            100%
+  Wolfgang.TryPattern.Tests.Unit.RunAsyncFuncTests                100%
+  Wolfgang.TryPattern.Tests.Unit.RunFuncTests                     100%
+  Wolfgang.TryPattern.Tests.Unit.TestCancellation                 100%
+  Wolfgang.TryPattern.Tests.Unit.TryRunWhitespaceMessageTests     100%
+  Wolfgang.TryPattern.Tests.Unit.ZeroAllocationTests              100%

@@ -16,17 +16,23 @@
       <meta name="docfx:rel" content="../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/Chris-Wolfgang/Try-Pattern/new/v0.5.0/apiSpec/new?filename=Wolfgang_TryPattern_Try.md&amp;value=---%0Auid%3A%20Wolfgang.TryPattern.Try%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">
+      <meta name="docfx:docurl" content="https://github.com/Chris-Wolfgang/Try-Pattern/new/v0.6.0/apiSpec/new?filename=Wolfgang_TryPattern_Try.md&amp;value=---%0Auid%3A%20Wolfgang.TryPattern.Try%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">
       <meta name="loc:inThisArticle" content="In this article">
       <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
       <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
       <meta name="loc:tocFilter" content="Filter by title">
       <meta name="loc:nextArticle" content="Next">
       <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
       <meta name="loc:themeLight" content="Light">
       <meta name="loc:themeDark" content="Dark">
       <meta name="loc:themeAuto" content="Auto">
       <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
       <meta name="loc:copy" content="Copy">
       <meta name="loc:downloadPdf" content="Download PDF">
 
@@ -75,7 +81,8 @@
 
 
   <h1 id="Wolfgang_TryPattern_Try" data-uid="Wolfgang.TryPattern.Try" class="text-break">
-Class Try  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/Try-Pattern/blob/v0.5.0/src/Wolfgang.TryPattern/Try.cs/#L13"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">Class Try</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Try-Pattern/blob/v0.6.0/src/Wolfgang.TryPattern/Try.cs/#L26"><i class="bi bi-code-slash"></i></a>
   </h1>
 
   <div class="facts text-secondary">
@@ -135,17 +142,30 @@ of the function if successful or an error message if the action/function failed.
 
 
 
+  <h2 id="Wolfgang_TryPattern_Try_remarks">Remarks</h2>
+  <div class="markdown level0 remarks"><p>When an exception is caught, the failed <a class="xref" href="Wolfgang.TryPattern.Result.html">Result</a>'s <a class="xref" href="Wolfgang.TryPattern.Result.html#Wolfgang_TryPattern_Result_ErrorMessage">ErrorMessage</a>
+is the exception's <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.exception.message">Message</a>. If that message is null, empty, or
+whitespace (which <a class="xref" href="Wolfgang.TryPattern.Result.html#Wolfgang_TryPattern_Result_Failure_System_String_">Failure(string)</a> would reject), the exception's type
+name (for example <code>InvalidOperationException</code>) is used instead, so these methods never
+throw from inside their own <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/try-catch">catch</a> block.</p>
+<p>
+The synchronous <code>Run</code> overloads capture every exception, including
+<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.operationcanceledexception">OperationCanceledException</a>, as a failed <a class="xref" href="Wolfgang.TryPattern.Result.html">Result</a>. The
+<code>RunAsync</code> overloads rethrow <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.operationcanceledexception">OperationCanceledException</a> instead, so
+cancellation reaches the caller.
+</p>
+</div>
 
 
   <h2 class="section" id="methods">Methods
 </h2>
 
 
-  <a id="Wolfgang_TryPattern_Try_Run_" data-uid="Wolfgang.TryPattern.Try.Run*"></a>
+  <a id="Wolfgang_TryPattern_Try_Run_" data-uid="Wolfgang.TryPattern.Try.Run*" data-overload></a>
 
   <h3 id="Wolfgang_TryPattern_Try_Run_System_Action_" data-uid="Wolfgang.TryPattern.Try.Run(System.Action)">
-  Run(Action?)
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/Try-Pattern/blob/v0.5.0/src/Wolfgang.TryPattern/Try.cs/#L32"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">Run(Action?)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Try-Pattern/blob/v0.6.0/src/Wolfgang.TryPattern/Try.cs/#L52"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Executes the specified action, catching any exception that may occur.</p>
@@ -166,7 +186,9 @@ of the function if successful or an error message if the action/function failed.
   <h4 class="section">Returns</h4>
   <dl class="parameters">
     <dt><a class="xref" href="Wolfgang.TryPattern.Result.html">Result</a></dt>
-    <dd><p>A <a class="xref" href="Wolfgang.TryPattern.Result.html">Result</a> that indicates if the action was successful.</p>
+    <dd><p>A successful <a class="xref" href="Wolfgang.TryPattern.Result.html">Result</a>, or a failed <a class="xref" href="Wolfgang.TryPattern.Result.html">Result</a> whose
+<a class="xref" href="Wolfgang.TryPattern.Result.html#Wolfgang_TryPattern_Result_ErrorMessage">ErrorMessage</a> is the caught exception's message (or its type name when
+the message is null, empty, or whitespace; see <a class="xref" href="Wolfgang.TryPattern.Try.html">Try</a>).</p>
 </dd>
   </dl>
 
@@ -183,6 +205,11 @@ if (result.Failed)
 }</code></pre>
 
 
+  <h4 class="section" id="Wolfgang_TryPattern_Try_Run_System_Action__remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>Every exception, including <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.operationcanceledexception">OperationCanceledException</a>, becomes a failed
+<a class="xref" href="Wolfgang.TryPattern.Result.html">Result</a>. Use <a class="xref" href="Wolfgang.TryPattern.Try.html#Wolfgang_TryPattern_Try_RunAsync_System_Action_System_Threading_CancellationToken_">RunAsync(Action?, CancellationToken)</a> when cancellation
+must propagate to the caller.</p>
+</div>
 
   <h4 class="section">Exceptions</h4>
   <dl class="parameters">
@@ -193,11 +220,81 @@ if (result.Failed)
 
 
 
-  <a id="Wolfgang_TryPattern_Try_RunAsync_" data-uid="Wolfgang.TryPattern.Try.RunAsync*"></a>
+  <a id="Wolfgang_TryPattern_Try_Run_" data-uid="Wolfgang.TryPattern.Try.Run*" data-overload></a>
+
+  <h3 id="Wolfgang_TryPattern_Try_Run__1_System_Func___0__" data-uid="Wolfgang.TryPattern.Try.Run``1(System.Func{``0})">
+    <span dir="auto">Run&lt;T&gt;(Func&lt;T&gt;?)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Try-Pattern/blob/v0.6.0/src/Wolfgang.TryPattern/Try.cs/#L103"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Executes the specified function and returns its result, catching any exception that may occur.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static Result&lt;T?&gt; Run&lt;T&gt;(Func&lt;T&gt;? function)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>function</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.func-1">Func</a>&lt;T&gt;</dt>
+    <dd><p>The function to execute.</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Wolfgang.TryPattern.Result-1.html">Result</a>&lt;T&gt;</dt>
+    <dd><p>A successful <a class="xref" href="Wolfgang.TryPattern.Result-1.html">Result&lt;T&gt;</a> wrapping the function's return value, or a failed
+<a class="xref" href="Wolfgang.TryPattern.Result-1.html">Result&lt;T&gt;</a> whose <a class="xref" href="Wolfgang.TryPattern.Result.html#Wolfgang_TryPattern_Result_ErrorMessage">ErrorMessage</a> is the caught exception's message
+(or its type name when the message is null, empty, or whitespace; see <a class="xref" href="Wolfgang.TryPattern.Try.html">Try</a>).</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Type Parameters</h4>
+  <dl class="parameters">
+    <dt><code>T</code></dt>
+    <dd><p>The return type of the function.</p>
+</dd>
+  </dl>
+
+
+
+
+
+  <h4 class="section" id="Wolfgang_TryPattern_Try_Run__1_System_Func___0___examples">Examples</h4>
+  <pre><code class="lang-csharp">Result&lt;int&gt; result = Try.Run(() =&gt; int.Parse("42"));
+if (result.Succeeded)
+{
+    Console.WriteLine("Parsed: " + result.Value);
+}</code></pre>
+
+
+  <h4 class="section" id="Wolfgang_TryPattern_Try_Run__1_System_Func___0___remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>An <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/async">async</a> lambda passed here is not awaited: <code class="typeparamref">T</code> is inferred as
+<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.task">Task</a>, so the result is a successful <a class="xref" href="Wolfgang.TryPattern.Result-1.html">Result&lt;T&gt;</a> wrapping the
+still-running task and any exception it later throws is not captured. Use
+<a class="xref" href="Wolfgang.TryPattern.Try.html#Wolfgang_TryPattern_Try_RunAsync_System_Func_System_Threading_Tasks_Task__System_Threading_CancellationToken_">RunAsync(Func&lt;Task&gt;?, CancellationToken)</a> for asynchronous work.</p>
+<p>
+Every exception, including <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.operationcanceledexception">OperationCanceledException</a>, becomes a failed
+<a class="xref" href="Wolfgang.TryPattern.Result-1.html">Result&lt;T&gt;</a>; the <code>RunAsync</code> overloads rethrow cancellation instead.
+</p>
+</div>
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
+    <dd><p><code class="paramref">function</code> is null.</p>
+</dd>
+  </dl>
+
+
+
+  <a id="Wolfgang_TryPattern_Try_RunAsync_" data-uid="Wolfgang.TryPattern.Try.RunAsync*" data-overload></a>
 
   <h3 id="Wolfgang_TryPattern_Try_RunAsync_System_Action_System_Threading_CancellationToken_" data-uid="Wolfgang.TryPattern.Try.RunAsync(System.Action,System.Threading.CancellationToken)">
-  RunAsync(Action?, CancellationToken)
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/Try-Pattern/blob/v0.5.0/src/Wolfgang.TryPattern/Try.cs/#L145"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">RunAsync(Action?, CancellationToken)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Try-Pattern/blob/v0.6.0/src/Wolfgang.TryPattern/Try.cs/#L185"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Executes the specified action asynchronously, catching any exception that may occur.</p>
@@ -227,7 +324,10 @@ token (e.g. via <a class="xref" href="https://learn.microsoft.com/dotnet/api/sys
   <h4 class="section">Returns</h4>
   <dl class="parameters">
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1">Task</a>&lt;<a class="xref" href="Wolfgang.TryPattern.Result.html">Result</a>&gt;</dt>
-    <dd><p>A <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.task">Task</a> of <a class="xref" href="Wolfgang.TryPattern.Result.html">Result</a> representing the asynchronous operation.</p>
+    <dd><p>A <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.task">Task</a> of <a class="xref" href="Wolfgang.TryPattern.Result.html">Result</a> representing the asynchronous operation. On a
+caught exception the failed <a class="xref" href="Wolfgang.TryPattern.Result.html">Result</a>'s <a class="xref" href="Wolfgang.TryPattern.Result.html#Wolfgang_TryPattern_Result_ErrorMessage">ErrorMessage</a> is the
+exception's message (or its type name when the message is null, empty, or whitespace; see
+<a class="xref" href="Wolfgang.TryPattern.Try.html">Try</a>).</p>
 </dd>
   </dl>
 
@@ -250,6 +350,12 @@ Result result = await Try.RunAsync(
     cts.Token);</code></pre>
 
 
+  <h4 class="section" id="Wolfgang_TryPattern_Try_RunAsync_System_Action_System_Threading_CancellationToken__remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>A non-<a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/async">async</a> lambda whose end cannot be reached (an endless loop, a bare
+<a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/throw">throw</a>) binds to <a class="xref" href="Wolfgang.TryPattern.Try.html#Wolfgang_TryPattern_Try_RunAsync_System_Func_System_Threading_Tasks_Task__System_Threading_CancellationToken_">RunAsync(Func&lt;Task&gt;?, CancellationToken)</a> instead,
+which runs it on the caller's thread. Cast such a lambda to <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.action">Action</a> to run it
+here, on the thread pool.</p>
+</div>
 
   <h4 class="section">Exceptions</h4>
   <dl class="parameters">
@@ -265,11 +371,108 @@ the token and threw).</p>
 
 
 
-  <a id="Wolfgang_TryPattern_Try_RunAsync_" data-uid="Wolfgang.TryPattern.Try.RunAsync*"></a>
+  <a id="Wolfgang_TryPattern_Try_RunAsync_" data-uid="Wolfgang.TryPattern.Try.RunAsync*" data-overload></a>
+
+  <h3 id="Wolfgang_TryPattern_Try_RunAsync_System_Func_System_Threading_Tasks_Task__System_Threading_CancellationToken_" data-uid="Wolfgang.TryPattern.Try.RunAsync(System.Func{System.Threading.Tasks.Task},System.Threading.CancellationToken)">
+    <span dir="auto">RunAsync(Func&lt;Task&gt;?, CancellationToken)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Try-Pattern/blob/v0.6.0/src/Wolfgang.TryPattern/Try.cs/#L270"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Executes the specified asynchronous function that produces no value, catching any exception
+that may occur.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">[SuppressMessage(&quot;ApiDesign&quot;, &quot;RS0026:Do not add multiple public overloads with optional parameters&quot;, Justification = &quot;Matches the shipped RunAsync overloads, which all take an optional token. The delegate types (Action, Func&lt;Task&gt;, Func&lt;Task&lt;T&gt;&gt;) differ, so the optional token cannot make a call ambiguous.&quot;)]
+public static Task&lt;Result&gt; RunAsync(Func&lt;Task&gt;? function, CancellationToken token = default)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>function</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.func-1">Func</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.task">Task</a>&gt;</dt>
+    <dd><p>The asynchronous function to execute.</p>
+</dd>
+    <dt><code>token</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken">CancellationToken</a></dt>
+    <dd><p>A <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken">CancellationToken</a> that is checked before <code class="paramref">function</code> is
+invoked. If cancellation is already requested, an <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.operationcanceledexception">OperationCanceledException</a>
+is thrown without invoking <code class="paramref">function</code>. The token is not threaded into
+<code class="paramref">function</code> itself; if you need cancellation inside the function, capture
+the token in the lambda's closure. If <code class="paramref">function</code> observes the token during
+execution and the resulting <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.operationcanceledexception">OperationCanceledException</a> escapes, it is also
+propagated to the caller rather than wrapped in a failed <a class="xref" href="Wolfgang.TryPattern.Result.html">Result</a>.</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1">Task</a>&lt;<a class="xref" href="Wolfgang.TryPattern.Result.html">Result</a>&gt;</dt>
+    <dd><p>A <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.task">Task</a> of <a class="xref" href="Wolfgang.TryPattern.Result.html">Result</a> that completes when the task returned by
+<code class="paramref">function</code> completes. On a caught exception (thrown synchronously by
+<code class="paramref">function</code> or by the task it returns) the failed <a class="xref" href="Wolfgang.TryPattern.Result.html">Result</a>'s
+<a class="xref" href="Wolfgang.TryPattern.Result.html#Wolfgang_TryPattern_Result_ErrorMessage">ErrorMessage</a> is the exception's message (or its type name when the
+message is null, empty, or whitespace; see <a class="xref" href="Wolfgang.TryPattern.Try.html">Try</a>).</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+  <h4 class="section" id="Wolfgang_TryPattern_Try_RunAsync_System_Func_System_Threading_Tasks_Task__System_Threading_CancellationToken__examples">Examples</h4>
+  <pre><code class="lang-csharp">Result result = await Try.RunAsync(async () =&gt;
+{
+    await File.WriteAllTextAsync("out.txt", "data");
+});
+if (result.Failed)
+{
+    Console.WriteLine("Write failed: " + result.ErrorMessage);
+}</code></pre>
+
+
+  <h4 class="section" id="Wolfgang_TryPattern_Try_RunAsync_System_Func_System_Threading_Tasks_Task__System_Threading_CancellationToken__remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>
+This is the overload an <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/async">async</a> lambda with no return value binds to. Without it such a
+lambda would bind to <a class="xref" href="Wolfgang.TryPattern.Try.html#Wolfgang_TryPattern_Try_RunAsync_System_Action_System_Threading_CancellationToken_">RunAsync(Action?, CancellationToken)</a> as an <code>async void</code>
+delegate, which reports success before the work finishes and lets its exception escape.
+</p>
+<p>
+<code class="paramref">function</code> is invoked on the caller's thread, not through
+<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.task.run#system-threading-tasks-task-run(system-func((system-threading-tasks-task))-system-threading-cancellationtoken)">Run(Func&lt;Task&gt;, CancellationToken)</a>: everything before its first
+<a href="https://learn.microsoft.com/dotnet/csharp/language-reference/operators/await">await</a> runs synchronously, and this method does not return until then. C# also binds
+a non-<a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/async">async</a> lambda whose end cannot be reached to this overload rather than to the
+<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.action">Action</a> one, for example an endless worker loop
+(<code>() =&gt; { while (true) { token.ThrowIfCancellationRequested(); Work(); } }</code>) or a
+bare <code>() =&gt; throw ...</code>. Such a loop then blocks the caller until it ends. To run it
+on the thread pool, cast it to <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.action">Action</a>:
+<code>Try.RunAsync((Action)(() =&gt; { ... }), token)</code>.
+</p>
+<p>
+Because several overloads take a single delegate, a literal <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a> argument is
+ambiguous; cast it, as in <code>Try.RunAsync((Action)null!)</code>.
+</p>
+</div>
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
+    <dd><p><code class="paramref">function</code> is null.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.operationcanceledexception">OperationCanceledException</a></dt>
+    <dd><p><code class="paramref">token</code> was already canceled when this method was called, or
+<code class="paramref">function</code> observed cancellation during execution and let an
+<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.operationcanceledexception">OperationCanceledException</a> escape.</p>
+</dd>
+  </dl>
+
+
+
+  <a id="Wolfgang_TryPattern_Try_RunAsync_" data-uid="Wolfgang.TryPattern.Try.RunAsync*" data-overload></a>
 
   <h3 id="Wolfgang_TryPattern_Try_RunAsync__1_System_Func_System_Threading_Tasks_Task___0___System_Threading_CancellationToken_" data-uid="Wolfgang.TryPattern.Try.RunAsync``1(System.Func{System.Threading.Tasks.Task{``0}},System.Threading.CancellationToken)">
-  RunAsync&lt;T&gt;(Func&lt;Task&lt;T?&gt;&gt;?, CancellationToken)
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/Try-Pattern/blob/v0.5.0/src/Wolfgang.TryPattern/Try.cs/#L194"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">RunAsync&lt;T&gt;(Func&lt;Task&lt;T?&gt;&gt;?, CancellationToken)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Try-Pattern/blob/v0.6.0/src/Wolfgang.TryPattern/Try.cs/#L330"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Executes the specified asynchronous function, catching any exception that may occur.</p>
@@ -300,7 +503,10 @@ rather than wrapped in a failed <a class="xref" href="Wolfgang.TryPattern.Result
   <h4 class="section">Returns</h4>
   <dl class="parameters">
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1">Task</a>&lt;<a class="xref" href="Wolfgang.TryPattern.Result-1.html">Result</a>&lt;T&gt;&gt;</dt>
-    <dd><p>A <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.task">Task</a> of <a class="xref" href="Wolfgang.TryPattern.Result-1.html">Result&lt;T&gt;</a> representing the asynchronous operation.</p>
+    <dd><p>A <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.task">Task</a> of <a class="xref" href="Wolfgang.TryPattern.Result-1.html">Result&lt;T&gt;</a> representing the asynchronous operation. On a
+caught exception the failed <a class="xref" href="Wolfgang.TryPattern.Result-1.html">Result&lt;T&gt;</a>'s <a class="xref" href="Wolfgang.TryPattern.Result.html#Wolfgang_TryPattern_Result_ErrorMessage">ErrorMessage</a> is the
+exception's message (or its type name when the message is null, empty, or whitespace; see
+<a class="xref" href="Wolfgang.TryPattern.Try.html">Try</a>).</p>
 </dd>
   </dl>
 
@@ -331,70 +537,11 @@ rather than wrapped in a failed <a class="xref" href="Wolfgang.TryPattern.Result
 
 
 
-  <a id="Wolfgang_TryPattern_Try_Run_" data-uid="Wolfgang.TryPattern.Try.Run*"></a>
-
-  <h3 id="Wolfgang_TryPattern_Try_Run__1_System_Func___0__" data-uid="Wolfgang.TryPattern.Try.Run``1(System.Func{``0})">
-  Run&lt;T&gt;(Func&lt;T&gt;?)
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/Try-Pattern/blob/v0.5.0/src/Wolfgang.TryPattern/Try.cs/#L72"><i class="bi bi-code-slash"></i></a>
-  </h3>
-
-  <div class="markdown level1 summary"><p>Executes the specified function and returns its result, catching any exception that may occur.</p>
-</div>
-  <div class="markdown level1 conceptual"></div>
-
-  <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static Result&lt;T?&gt; Run&lt;T&gt;(Func&lt;T&gt;? function)</code></pre>
-  </div>
-
-  <h4 class="section">Parameters</h4>
-  <dl class="parameters">
-    <dt><code>function</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.func-1">Func</a>&lt;T&gt;</dt>
-    <dd><p>The function to execute.</p>
-</dd>
-  </dl>
-
-  <h4 class="section">Returns</h4>
-  <dl class="parameters">
-    <dt><a class="xref" href="Wolfgang.TryPattern.Result-1.html">Result</a>&lt;T&gt;</dt>
-    <dd><p>A successful <a class="xref" href="Wolfgang.TryPattern.Result-1.html">Result&lt;T&gt;</a> wrapping the function's return value, or a failed
-<a class="xref" href="Wolfgang.TryPattern.Result-1.html">Result&lt;T&gt;</a> whose <a class="xref" href="Wolfgang.TryPattern.Result.html#Wolfgang_TryPattern_Result_ErrorMessage">ErrorMessage</a> is the caught exception's message.</p>
-</dd>
-  </dl>
-
-  <h4 class="section">Type Parameters</h4>
-  <dl class="parameters">
-    <dt><code>T</code></dt>
-    <dd><p>The return type of the function.</p>
-</dd>
-  </dl>
-
-
-
-
-
-  <h4 class="section" id="Wolfgang_TryPattern_Try_Run__1_System_Func___0___examples">Examples</h4>
-  <pre><code class="lang-csharp">Result&lt;int&gt; result = Try.Run(() =&gt; int.Parse("42"));
-if (result.Succeeded)
-{
-    Console.WriteLine("Parsed: " + result.Value);
-}</code></pre>
-
-
-
-  <h4 class="section">Exceptions</h4>
-  <dl class="parameters">
-    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
-    <dd><p><code class="paramref">function</code> is null.</p>
-</dd>
-  </dl>
-
-
-
 
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/Chris-Wolfgang/Try-Pattern/blob/v0.5.0/src/Wolfgang.TryPattern/Try.cs/#L13" class="edit-link">Edit this page</a>
+          <a href="https://github.com/Chris-Wolfgang/Try-Pattern/blob/v0.6.0/src/Wolfgang.TryPattern/Try.cs/#L26" class="edit-link">Edit this page</a>
         </div>
 
 
