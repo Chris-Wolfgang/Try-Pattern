@@ -7,6 +7,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-07
+
+### Breaking changes
+
+- Source-level only, from the new `Try.RunAsync(Func<Task>, CancellationToken)`: a non-`async` lambda whose end cannot be reached (an endless worker loop, a bare `() => throw ...`) now binds to it and runs on the caller's thread until it ends instead of on the thread pool (cast it to `Action` to keep the old behaviour), and `Try.RunAsync(null)` no longer compiles (cast the `null`). (#570)
+
+### Added
+
+- The package now ships a `net11.0` build, so .NET 11 apps get assemblies compiled for .NET 11. (#503)
+- Add `Try.RunAsync(Func<Task>, CancellationToken)`, so an `async () => { ... }` lambda with no return value is awaited and its exception becomes a failed `Result` instead of binding to the `Action` overload as `async void`, reporting success early and crashing the process. (#537)
+
+### Fixed
+
+- The NuGet package no longer asks you to accept its MIT licence when you install it. (#477)
+
+### Documentation
+
+- Document that the synchronous `Try.Run` overloads capture `OperationCanceledException` as a failed `Result`, while `Try.RunAsync` rethrows it. (#539)
+- XML docs now state that a caught exception with a null, empty, or whitespace message is reported by its type name, and the `Result`/`Result<T>` constructor docs describe the error-message rules correctly. (#453)
+
+### Internal
+
+- Formatting and comment tidy-ups in `Result.cs` and the unit tests (no behaviour change). (#454)
+- Package metadata: the description says the library implements (not demonstrates) the Try pattern. (#458)
+- Remove an unreferenced duplicate of the icon from the library project folder. (#541)
+- Benchmarks now cover `Result.Flatten`, `Result.AnyFailed` and `Result.AllSucceeded`, and a test enforces that `Result.Flatten` of all successes allocates nothing. (#455)
+- XML doc comments use `<see langword>` for C# keywords and mark code spans as C#, and the null-element `ArgumentException` messages in `Result` format the index with the invariant culture (the text is unchanged). (#594)
+
 ## [0.5.0] - 2026-09-27
 
 MINOR for the trim / Native AOT annotation. The public API is unchanged
@@ -538,7 +566,8 @@ Initial release.
   catch any exception, and return a `Result` / `Result<T>` instead of throwing.
 - `Result` (`Succeeded`, `Failed`, `ErrorMessage`) and `Result<T>` (adds `Value`).
 
-[Unreleased]: https://github.com/Chris-Wolfgang/Try-Pattern/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/Chris-Wolfgang/Try-Pattern/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/Chris-Wolfgang/Try-Pattern/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/Chris-Wolfgang/Try-Pattern/compare/v0.4.1...v0.5.0
 [0.4.1]: https://github.com/Chris-Wolfgang/Try-Pattern/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/Chris-Wolfgang/Try-Pattern/compare/v0.3.4...v0.4.0
