@@ -30,7 +30,7 @@ This guide provides instructions for setting up the Try Pattern library for deve
 
 ### Prerequisites
 
-- .NET 11 SDK (11.0.100 or later; `global.json` pins it and the library targets `net11.0`, so older SDKs cannot load the project)
+- .NET 11 SDK to build this repository (11.0.100 or later; `global.json` pins it). That is a build-tool requirement only: your own project can target any framework the package ships for (`net462`, `netstandard2.0`, `net8.0`, `net10.0` or `net11.0`)
 - Git
 - Visual Studio 2022, VS Code, or Rider
 
