@@ -90,7 +90,7 @@
 		     Roslyn's compiler-as-a-library requires .NET 6+. The
 		     doc examples are TFM-invariant; the tests are guarded by
 		     NET8_0_OR_GREATER and run on every net8.0+ slice. -->
-		<PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.12.0" />
+		<PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.13.0" />
 	</ItemGroup>
 
 	<ItemGroup>
