@@ -5,8 +5,8 @@
 // docs is extracted from Wolfgang.TryPattern.xml (produced by
 // <GenerateDocumentationFile>True</...> at build time) and compiled
 // with Roslyn against the same references the tests project already
-// has loaded. A compilation error fails the test with the failing
-// snippet + errors in the message.
+// has loaded. A compilation error or warning fails the test with the
+// failing snippet + diagnostics in the message.
 //
 // This TFM-guards to net8+: Roslyn's compiler-as-a-library requires
 // modern .NET, and the doc examples are TFM-invariant so verifying
@@ -20,6 +20,7 @@ using System.Reflection;
 using System.Xml.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Xunit.Sdk;
 
 namespace Wolfgang.TryPattern.Tests.Unit;
 
@@ -139,23 +140,39 @@ public class DocExampleCompilationTests
                 OutputKind.DynamicallyLinkedLibrary,
                 nullableContextOptions: NullableContextOptions.Enable));
 
-        List<Diagnostic> errors = compilation.GetDiagnostics()
-            .Where(d => d.Severity == DiagnosticSeverity.Error)
+        // Warnings count too: a snippet that warns here (a nullable warning,
+        // typically) breaks the build of a reader who copies it into a project
+        // with TreatWarningsAsErrors. No warning ID is exempt.
+        List<Diagnostic> problems = compilation.GetDiagnostics()
+            .Where(d => d.Severity >= DiagnosticSeverity.Warning)
             .ToList();
 
         // Unconditional so the message builder runs on a pass too (a
         // failure-only branch can never reach the 100% test-coverage gate).
         Assert.True
         (
-            errors.Count == 0,
+            problems.Count == 0,
             CompileFailureMessage.Format
             (
-                $"XML doc example on `{memberName}` (example index {index}) failed to compile.",
-                errors,
+                $"XML doc example on `{memberName}` (example index {index}) does not compile without errors and warnings.",
+                problems,
                 snippet,
                 "Fix the snippet in the source XML doc, or if it needs an additional using, add it inline in the `<code>` block."
             )
         );
+    }
+
+
+
+    [Fact]
+    public void An_example_that_only_produces_a_compiler_warning_fails_the_check()
+    {
+        // CS8602: r.Value may be null.
+        const string snippet = "Result<string?> r = Try.Run<string?>(() => null); Console.WriteLine(r.Value.Length);";
+
+        var failure = Assert.ThrowsAny<XunitException>(() => Doc_example_compiles("Sample", 0, snippet));
+
+        Assert.Contains("warning CS8602", failure.Message, StringComparison.Ordinal);
     }
 }
 

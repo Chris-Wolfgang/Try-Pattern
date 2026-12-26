@@ -9,7 +9,7 @@ namespace Wolfgang.TryPattern.Tests.Unit;
 /// <summary>
 /// Builds the assertion message the snippet-compilation tests
 /// (<see cref="DocExampleCompilationTests"/>, <see cref="ReadmeExampleCompilationTests"/>)
-/// fail with: the compiler errors, the offending snippet indented for
+/// fail with: the compiler errors and warnings, the offending snippet indented for
 /// copy-paste reproduction, and a repo-specific hint on where to fix it.
 /// </summary>
 internal static class CompileFailureMessage
