@@ -11,7 +11,7 @@ not detect — an unenforced piece of behaviour.
 
 `.github/workflows/stryker.yaml` runs Stryker on:
 
-- **`pull_request`** targeting `main` or `vNext` (paths-filtered to
+- **`pull_request`** targeting `main` or `develop` (paths-filtered to
   `src/`, `tests/`, and the workflow itself) —
   **this is the release gate**.
 - Manual `workflow_dispatch`.
