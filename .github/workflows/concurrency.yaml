@@ -63,7 +63,12 @@ jobs:
           echo "STRESS_ITERATIONS=$STRESS_ITERATIONS"
           dotnet test tests/Wolfgang.TryPattern.Tests.Concurrency \
             --configuration Release \
-            --logger "console;verbosity=detailed"
+            --logger "console;verbosity=detailed" 2>&1 | tee "$RUNNER_TEMP/stress.log"
+          # `dotnet test` exits 0 when it finds NO tests; same matcher as pr.yaml.
+          if grep -q "No test is available" "$RUNNER_TEMP/stress.log" || ! grep -qiE "total( tests)?:[[:space:]]*[1-9][0-9]*" "$RUNNER_TEMP/stress.log"; then
+            echo "::error::Zero concurrency tests ran — the test adapter found nothing to execute. dotnet test exits 0 in this case, so this guard fails the job instead."
+            exit 1
+          fi
 
       - name: File an issue on failure
         if: failure() && steps.stress.outcome == 'failure' && github.event_name == 'schedule'

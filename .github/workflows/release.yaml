@@ -161,6 +161,18 @@ jobs:
             exit 1
           }
           
+          # `dotnet test` exits 0 when the adapter finds NO tests ("No test is available in ..."),
+          # so an exit code alone would pass a TFM that was never tested. Same matcher as pr.yaml:
+          # vstest prints "Total: N" at verbosity=minimal and "Total tests: N" at normal.
+          function Assert-TestsRan([string]$LogPath, [string]$ProjectPath, [string]$Framework) {
+            $testOutput = Get-Content $LogPath -Raw
+            Remove-Item $LogPath -Force -ErrorAction SilentlyContinue
+            if ($testOutput -match 'No test is available' -or $testOutput -notmatch '(?i)total( tests)?:\s*[1-9][0-9]*') {
+              Write-Host "::error file=${ProjectPath}::Zero tests ran for $Framework — the test adapter found nothing to execute (missing/incompatible xunit.runner.visualstudio for this TFM?). dotnet test exits 0 in this case, so this guard fails the job instead."
+              exit 1
+            }
+          }
+
           foreach ($testProj in $testProjects) {
             Write-Host "==========================================" -ForegroundColor Cyan
             Write-Host "Testing project: $($testProj.Name)" -ForegroundColor Cyan
@@ -267,6 +279,7 @@ jobs:
                 
                 # When framework cannot be determined, run tests once without specifying --framework.
                 # Collect coverage in this case to avoid missing data due to unknown TFM.
+                $testLog = [System.IO.Path]::GetTempFileName()
                 dotnet test $testProj.FullName `
                   --configuration Release `
                   --no-build `
@@ -274,18 +287,21 @@ jobs:
                   --collect:"XPlat Code Coverage" `
                   --settings coverlet.runsettings `
                   --results-directory "./TestResults" `
-                  --logger "console;verbosity=minimal"
+                  --logger "console;verbosity=minimal" 2>&1 | Tee-Object -FilePath $testLog
                 
                 if ($LASTEXITCODE -ne 0) {
                   Write-Error "❌ Tests failed (no explicit TargetFramework) in $($testProj.Name)"
                   exit $LASTEXITCODE
                 }
+                Assert-TestsRan $testLog $testProj.FullName '(no explicit TargetFramework)'
                 
                 continue
               }
               
               Write-Host "Testing framework: $fw" -ForegroundColor Yellow
               
+              $testLog = [System.IO.Path]::GetTempFileName()
+
               # Collect coverage only for .NET 5.0+ TFMs; still run tests for all frameworks
               if ($fw -match '^net([5-9]|[1-9][0-9]+)\.') {
                 dotnet test $testProj.FullName `
@@ -296,7 +312,7 @@ jobs:
                   --collect:"XPlat Code Coverage" `
                   --settings coverlet.runsettings `
                   --results-directory "./TestResults" `
-                  --logger "console;verbosity=minimal"
+                  --logger "console;verbosity=minimal" 2>&1 | Tee-Object -FilePath $testLog
               } else {
                 # For older frameworks (e.g., netstandard, net4x, net3x, etc.), run tests without coverage
                 dotnet test $testProj.FullName `
@@ -305,7 +321,7 @@ jobs:
                   --no-build `
                   --no-restore `
                   --results-directory "./TestResults" `
-                  --logger "console;verbosity=minimal"
+                  --logger "console;verbosity=minimal" 2>&1 | Tee-Object -FilePath $testLog
               }
               
               if ($LASTEXITCODE -ne 0) {
@@ -316,6 +332,7 @@ jobs:
                 }
                 exit $LASTEXITCODE
               }
+              Assert-TestsRan $testLog $testProj.FullName $fw
             }
             Write-Host ""
           }
