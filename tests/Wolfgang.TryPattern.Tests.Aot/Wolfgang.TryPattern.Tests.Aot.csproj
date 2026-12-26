@@ -20,9 +20,9 @@
 		<!-- Not a dotnet-test project: build-pr.ps1 runs `dotnet test` only on IsTestProject /
 		     Microsoft.NET.Test.Sdk projects. This one is published and executed by the AOT job. -->
 		<IsTestProject>false</IsTestProject>
-		<!-- The Directory.Build.props *.Tests.Aot block sets these too. They are repeated here
-		     so the project is complete while pr.yaml still builds PRs with main's copy of
-		     Directory.Build.props; the AotSmoke removal PR drops the duplicates. -->
+		<!-- The Directory.Build.props *.Tests.Aot block sets these too. They were repeated here
+		     when pr.yaml built PRs with main's copy of Directory.Build.props. It now builds with
+		     the PR's own copy, so they are redundant; the AotSmoke removal PR drops them. -->
 		<PublishAot>true</PublishAot>
 		<PublishTrimmed>true</PublishTrimmed>
 		<IsAotCompatible>true</IsAotCompatible>
