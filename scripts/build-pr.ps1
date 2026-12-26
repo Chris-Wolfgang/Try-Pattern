@@ -76,6 +76,16 @@ function Restore-LocalTools {
     return $true
 }
 
+# Asks MSBuild for a property or item of one project. Throws when the evaluation fails, so a
+# broken probe can never read as an empty answer and quietly skip a project.
+function Get-MSBuildValue([string]$Project, [string[]]$Arguments) {
+    $output = @(dotnet msbuild $Project -noLogo -p:Configuration=Release @Arguments)
+    if ($LASTEXITCODE -ne 0) {
+        throw "MSBuild evaluation failed ($($Arguments -join ' ')): $($output -join [Environment]::NewLine)"
+    }
+    return ($output | Out-String).Trim()
+}
+
 # ============================================================================
 # STEP 1: Restore and Build
 # ============================================================================
@@ -148,14 +158,19 @@ if (-not $SkipTests -and $failed.Count -eq 0) {
             # refuses the VSTest `dotnet test` path on the .NET 10+ SDK. IsTestProject
             # comes from Microsoft.NET.Test.Sdk's props, imported per TFM after restore,
             # so check it per framework and fall back to the PackageReference itself
-            # (synced from repo-template's build-pr.ps1).
+            # (synced from repo-template's build-pr.ps1). A probe that fails is a failure.
             $isTestProject = $false
-            foreach ($fw in $frameworks) {
-                $isTest = (dotnet msbuild $testProj.FullName -noLogo -p:Configuration=Release "-p:TargetFramework=$fw" -getProperty:IsTestProject 2>$null |
-                    Where-Object { $_ -and "$_".Trim() } | Select-Object -Last 1)
-                if (("$isTest" -replace '^IsTestProject[=:]\s*', '').Trim() -ieq 'true') { $isTestProject = $true; break }
-                $refs = (dotnet msbuild $testProj.FullName -noLogo -p:Configuration=Release "-p:TargetFramework=$fw" -getItem:PackageReference 2>$null | Out-String)
-                if ($refs.Trim() -and ((ConvertFrom-Json $refs).Items.PackageReference | Where-Object { $_.Identity -ieq 'Microsoft.NET.Test.Sdk' })) { $isTestProject = $true; break }
+            try {
+                foreach ($fw in $frameworks) {
+                    if ((Get-MSBuildValue $testProj.FullName @("-p:TargetFramework=$fw", '-getProperty:IsTestProject')) -ieq 'true') { $isTestProject = $true; break }
+                    $refs = Get-MSBuildValue $testProj.FullName @("-p:TargetFramework=$fw", '-getItem:PackageReference')
+                    if ($refs -match '"Identity":\s*"Microsoft\.NET\.Test\.Sdk"') { $isTestProject = $true; break }
+                }
+            }
+            catch {
+                Write-Fail "  $($_.Exception.Message)"
+                $failed += "Tests ($($testProj.BaseName): MSBuild evaluation)"
+                break
             }
             if (-not $isTestProject) {
                 Write-Host "  Not a test project (no IsTestProject / Microsoft.NET.Test.Sdk) — skipping dotnet test" -ForegroundColor Yellow
