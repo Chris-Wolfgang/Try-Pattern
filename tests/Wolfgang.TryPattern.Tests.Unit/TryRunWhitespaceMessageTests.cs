@@ -64,6 +64,56 @@ public class TryRunWhitespaceMessageTests
 
 
     [Fact]
+    public void Run_Action_when_exception_message_is_null_returns_Failed_with_the_type_name()
+    {
+        Result r = Try.Run((Action)(() => throw new NullMessageException()));
+
+        Assert.True(r.Failed);
+        Assert.Equal(nameof(NullMessageException), r.ErrorMessage);
+    }
+
+
+    [Fact]
+    public void Run_Generic_when_exception_message_is_null_returns_Failed_with_the_type_name()
+    {
+        Result<int> r = Try.Run<int>(() => throw new NullMessageException());
+
+        Assert.True(r.Failed);
+        Assert.Equal(nameof(NullMessageException), r.ErrorMessage);
+    }
+
+
+    [Fact]
+    public async Task RunAsync_Action_when_exception_message_is_null_returns_Failed_with_the_type_name()
+    {
+        Result r = await Try.RunAsync((Action)(() => throw new NullMessageException()), TestCancellation.Token);
+
+        Assert.True(r.Failed);
+        Assert.Equal(nameof(NullMessageException), r.ErrorMessage);
+    }
+
+
+    [Fact]
+    public async Task RunAsync_FuncTask_when_exception_message_is_null_returns_Failed_with_the_type_name()
+    {
+        Result r = await Try.RunAsync((Func<Task>)(() => throw new NullMessageException()), TestCancellation.Token);
+
+        Assert.True(r.Failed);
+        Assert.Equal(nameof(NullMessageException), r.ErrorMessage);
+    }
+
+
+    [Fact]
+    public async Task RunAsync_Generic_when_exception_message_is_null_returns_Failed_with_the_type_name()
+    {
+        Result<int> r = await Try.RunAsync<int>(() => throw new NullMessageException(), TestCancellation.Token);
+
+        Assert.True(r.Failed);
+        Assert.Equal(nameof(NullMessageException), r.ErrorMessage);
+    }
+
+
+    [Fact]
     public void Run_Action_when_exception_message_is_non_whitespace_preserves_it()
     {
         // Regression guard: the fallback path must not kick in when
@@ -72,5 +122,13 @@ public class TryRunWhitespaceMessageTests
 
         Assert.True(r.Failed);
         Assert.Equal("real message", r.ErrorMessage);
+    }
+
+
+
+    // Exception.Message is virtual, so a consumer's exception type can return null from it.
+    private sealed class NullMessageException : Exception
+    {
+        public override string Message => null!;
     }
 }
