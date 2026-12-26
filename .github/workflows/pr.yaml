@@ -205,7 +205,21 @@ jobs:
           dotnet build -c Release --no-restore
 
       - name: Install JetBrains.ReSharper.GlobalTools
-        run: dotnet tool install -g JetBrains.ReSharper.GlobalTools
+        # The version comes from .config/dotnet-tools.json (pinned, Dependabot-bumped, a
+        # protected file), but it is installed as a GLOBAL tool rather than run through
+        # `dotnet tool restore` / `dotnet jb`: the SDK launches a local tool with
+        # `--roll-forward Major`, and with JetBrains' 4-part framework version ("8.0.0.0")
+        # that resolves to the OLDEST runtime on the machine and fails to load. The global
+        # shim honours the tool's own rollForward setting and works.
+        shell: pwsh
+        run: |
+          $version = (Get-Content .config/dotnet-tools.json -Raw | ConvertFrom-Json).tools.'jetbrains.resharper.globaltools'.version
+          if (-not $version) {
+            Write-Host "::error::jetbrains.resharper.globaltools is not pinned in .config/dotnet-tools.json"
+            exit 1
+          }
+          dotnet tool install -g JetBrains.ReSharper.GlobalTools --version $version
+          exit $LASTEXITCODE
 
       - name: Run InspectCode
         run: |
@@ -641,14 +655,15 @@ jobs:
             echo "ℹ️  No coverage files found - skipping coverage report generation"
           fi
 
-      - name: Install ReportGenerator
+      - name: Restore CI tools (ReportGenerator)
         if: steps.check-coverage.outputs.has-coverage == 'true'
-        run: dotnet tool install -g dotnet-reportgenerator-globaltool
+        # Pinned in .config/dotnet-tools.json (a protected file); never installed unversioned.
+        run: dotnet tool restore
 
       - name: Generate coverage report
         if: steps.check-coverage.outputs.has-coverage == 'true'
         run: |
-          reportgenerator \
+          dotnet reportgenerator \
             -reports:"TestResults/**/coverage.cobertura.xml" \
             -targetdir:"CoverageReport" \
             -reporttypes:"Html;TextSummary;MarkdownSummaryGithub;CsvSummary"
@@ -1057,15 +1072,16 @@ jobs:
           }
         shell: pwsh
 
-      - name: Install ReportGenerator
+      - name: Restore CI tools (ReportGenerator)
         if: steps.check-coverage.outputs.has-coverage == 'true'
-        run: dotnet tool install -g dotnet-reportgenerator-globaltool
+        # Pinned in .config/dotnet-tools.json (a protected file); never installed unversioned.
+        run: dotnet tool restore
 
       - name: Generate coverage report
         if: steps.check-coverage.outputs.has-coverage == 'true'
         shell: pwsh
         run: |
-          reportgenerator `
+          dotnet reportgenerator `
             -reports:"TestResults/**/coverage.cobertura.xml" `
             -targetdir:"CoverageReport" `
             -reporttypes:"Html;TextSummary;MarkdownSummaryGithub;CsvSummary"
@@ -1467,13 +1483,14 @@ jobs:
             echo ""
           done
 
-      - name: Install ReportGenerator
-        run: dotnet tool install -g dotnet-reportgenerator-globaltool
+      - name: Restore CI tools (ReportGenerator)
+        # Pinned in .config/dotnet-tools.json (a protected file); never installed unversioned.
+        run: dotnet tool restore
 
       - name: Generate coverage report
         run: |
           if find ./TestResults -name "coverage.cobertura.xml" -print -quit 2>/dev/null | grep -q .; then
-            reportgenerator \
+            dotnet reportgenerator \
               -reports:"TestResults/**/coverage.cobertura.xml" \
               -targetdir:"CoverageReport" \
               -reporttypes:"Html;TextSummary;MarkdownSummaryGithub;CsvSummary"
@@ -2370,14 +2387,15 @@ jobs:
         with:
           persist-credentials: false
       
-      - name: Install DevSkim CLI
-        run: dotnet tool install --global Microsoft.CST.DevSkim.CLI
+      - name: Restore CI tools (DevSkim CLI)
+        # Pinned in .config/dotnet-tools.json (a protected file); never installed unversioned.
+        run: dotnet tool restore
 
       - name: Run DevSkim security scan
         # licenseurl-mappings.json is excluded because its keys must match the http:// license URLs
         # old packages publish (DS137138), and JSON cannot carry an inline "DevSkim: ignore" comment.
         run: |
-          devskim analyze \
+          dotnet devskim analyze \
             --source-code . \
             --file-format text \
             --output-file devskim-results.txt \

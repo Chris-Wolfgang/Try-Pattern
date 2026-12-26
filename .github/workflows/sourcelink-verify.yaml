@@ -76,13 +76,14 @@ jobs:
             10.0.x
             11.0.x
 
-      - name: Install sourcelink CLI tool
+      - name: Restore CI tools (sourcelink)
         # Cameron Taggart's `sourcelink` tool — the canonical CLI for
         # inspecting PDB SourceLink metadata. Last v3.1.1 (2019) but
         # still the well-known name; the underlying protocol hasn't
         # changed. If this tool ever breaks, `dotnet-symbol` +
         # manual JSON parse is the fallback.
-        run: dotnet tool install -g sourcelink
+        # Pinned in .config/dotnet-tools.json (a protected file); never installed unversioned.
+        run: dotnet tool restore
 
       - name: Restore + Build (Release)
         # Release build so the CI-flag (Directory.Build.props sets
@@ -157,7 +158,7 @@ jobs:
           any_failed=0
           while IFS= read -r pdb; do
             echo "=== $pdb ==="
-            sourcelink test "$pdb"
+            dotnet sourcelink test "$pdb"
             rc=$?
             if [ "$rc" -ne 0 ]; then
               any_failed=1
