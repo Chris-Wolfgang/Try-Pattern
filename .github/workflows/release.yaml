@@ -458,6 +458,7 @@ jobs:
       attestations: write    # SLSA build-provenance attestation
     outputs:
       has-packages: ${{ steps.check-packages.outputs.has-packages }}
+      sdk-version: ${{ steps.sdk.outputs.version }}
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -476,6 +477,20 @@ jobs:
             9.0.x
             10.0.x
             11.0.x
+
+      - name: Record the SDK version
+        # The SDK global.json selects on THIS runner is the one that builds the
+        # packages; the reproducible-build manifest is written on another runner.
+        id: sdk
+        shell: pwsh
+        run: |
+          $version = "$(dotnet --version)".Trim()
+          if ($LASTEXITCODE -ne 0 -or -not $version) {
+            Write-Host "::error::Could not read the SDK version ('dotnet --version')."
+            exit 1
+          }
+          Write-Host "SDK: $version"
+          "version=$version" >> $env:GITHUB_OUTPUT
 
       - name: Restore and build
         run: |
@@ -935,14 +950,19 @@ jobs:
         env:
           TAG: ${{ github.event.release.tag_name }}
           COMMIT: ${{ github.sha }}
+          # The SDK that built the packages, not the one on this runner.
+          SDK: ${{ needs.pack-and-validate.outputs.sdk-version }}
         run: |
           set -euo pipefail
-          sdk="$(dotnet --version)"
+          if [ -z "$SDK" ]; then
+            echo "::error::pack-and-validate reported no SDK version for the manifest."
+            exit 1
+          fi
           {
             printf '{\n'
             printf '  "tag": "%s",\n' "$TAG"
             printf '  "commit": "%s",\n' "$COMMIT"
-            printf '  "sdk": "%s",\n' "$sdk"
+            printf '  "sdk": "%s",\n' "$SDK"
             printf '  "generated_at": "%s",\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
             printf '  "packages": [\n'
             first_pkg=1
