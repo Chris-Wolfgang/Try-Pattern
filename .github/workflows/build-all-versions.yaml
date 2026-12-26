@@ -42,11 +42,6 @@ jobs:
             10.0.x
             11.0.x
 
-      - name: Install DocFX
-        run: |
-          dotnet tool update docfx --global || dotnet tool install docfx --global
-        shell: pwsh
-
       - name: Build docs for each version
         id: build
         shell: pwsh
@@ -116,8 +111,17 @@ jobs:
                 Copy-Item $f "$workDir/$f" -Force -ErrorAction Stop
               }
             }
+            # Every version is built with the DocFX pinned in TODAY's tool manifest. The
+            # worktree is outside the repository, so it needs its own copy and restore.
+            New-Item -ItemType Directory -Force -Path "$workDir/.config" | Out-Null
+            Copy-Item '.config/dotnet-tools.json' "$workDir/.config/dotnet-tools.json" -Force -ErrorAction Stop
             Push-Location $workDir
             try {
+              dotnet tool restore 2>&1 | Out-Host
+              if ($LASTEXITCODE -ne 0) {
+                Write-Error "❌ dotnet tool restore failed for $version (exit $LASTEXITCODE)."
+                exit $LASTEXITCODE
+              }
               # Attempt dotnet restore + build; failures are non-fatal because
               # DocFX can still extract metadata from source files.
               $slnFile = Get-ChildItem -File -ErrorAction SilentlyContinue | Where-Object { $_.Extension -in '.sln','.slnx' } |
@@ -130,10 +134,10 @@ jobs:
               }
 
               Write-Host "Running docfx metadata..."
-              docfx metadata docfx_project/docfx.json 2>&1 | Out-Host
+              dotnet docfx metadata docfx_project/docfx.json 2>&1 | Out-Host
 
               Write-Host "Running docfx build..."
-              docfx build docfx_project/docfx.json 2>&1 | Out-Host
+              dotnet docfx build docfx_project/docfx.json 2>&1 | Out-Host
 
               if (Test-Path 'docfx_project/_site') {
                 $dest = Join-Path $outDir 'versions' $version
@@ -205,9 +209,16 @@ jobs:
               Copy-Item $f "$latestWorkDir/$f" -Force -ErrorAction Stop
             }
           }
+          New-Item -ItemType Directory -Force -Path "$latestWorkDir/.config" | Out-Null
+          Copy-Item '.config/dotnet-tools.json' "$latestWorkDir/.config/dotnet-tools.json" -Force -ErrorAction Stop
 
           Push-Location $latestWorkDir
           try {
+            dotnet tool restore
+            if ($LASTEXITCODE -ne 0) {
+              Write-Error "❌ dotnet tool restore failed for latest (exit $LASTEXITCODE)."
+              exit $LASTEXITCODE
+            }
             $slnFile = Get-ChildItem -File -ErrorAction SilentlyContinue | Where-Object { $_.Extension -in '.sln','.slnx' } |
                        Select-Object -First 1
             if ($slnFile) {
@@ -224,14 +235,14 @@ jobs:
             }
 
             Write-Host "Running docfx metadata..."
-            docfx metadata docfx_project/docfx.json
+            dotnet docfx metadata docfx_project/docfx.json
             if ($LASTEXITCODE -ne 0) {
               Write-Error "❌ docfx metadata failed for latest (exit $LASTEXITCODE)."
               exit $LASTEXITCODE
             }
 
             Write-Host "Running docfx build..."
-            docfx build docfx_project/docfx.json
+            dotnet docfx build docfx_project/docfx.json
             if ($LASTEXITCODE -ne 0) {
               Write-Error "❌ docfx build failed for latest (exit $LASTEXITCODE)."
               exit $LASTEXITCODE

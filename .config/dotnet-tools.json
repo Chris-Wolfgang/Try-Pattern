@@ -15,6 +15,34 @@
         "devskim"
       ],
       "rollForward": true
+    },
+    "jetbrains.resharper.globaltools": {
+      "version": "2026.3.2",
+      "commands": [
+        "jb"
+      ],
+      "rollForward": true
+    },
+    "cyclonedx": {
+      "version": "6.3.2",
+      "commands": [
+        "dotnet-CycloneDX"
+      ],
+      "rollForward": true
+    },
+    "docfx": {
+      "version": "2.82.0",
+      "commands": [
+        "docfx"
+      ],
+      "rollForward": true
+    },
+    "sourcelink": {
+      "version": "3.1.1",
+      "commands": [
+        "sourcelink"
+      ],
+      "rollForward": true
     }
   }
 }

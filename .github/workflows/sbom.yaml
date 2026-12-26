@@ -53,9 +53,10 @@ jobs:
             10.0.x
             11.0.x
 
-      - name: Install CycloneDX
+      - name: Restore CI tools (CycloneDX)
         if: steps.detect.outputs.found == 'true'
-        run: dotnet tool install --global CycloneDX
+        # Pinned in .config/dotnet-tools.json (a protected file); never installed unversioned.
+        run: dotnet tool restore
 
       - name: Generate CycloneDX SBOMs (JSON)
         if: steps.detect.outputs.found == 'true'
