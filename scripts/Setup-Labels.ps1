@@ -9,6 +9,8 @@
     
     Labels created:
     - dependencies             (blue)   — applied automatically by Dependabot to every update PR
+    - no-changelog             (yellow) — waives the changelog fragment check in pr.yaml
+    - perf-impact-acknowledged (yellow) — overrides the benchmark gate in pr-benchmarks.yaml
     - maintenance              (steel)  — kind label, applied to the per-repo parent Maintenance issue
     - maintenance-task         (steel)  — kind label, applied to every Maintenance sub-issue
     - maintenance - security   (red)    — category: scans, finding fixes, dependency vuln audit
@@ -88,6 +90,10 @@ Write-Host "`n🏷️  Creating labels for: $Repository`n" -ForegroundColor Cyan
 $labels = @(
     # Dependabot — applies `dependencies` automatically per .github/dependabot.yml
     @{ name = "dependencies";             color = "0366d6"; description = "Pull requests that update a dependency file" },
+
+    # Labels that override a PR gate
+    @{ name = "no-changelog";             color = "e4e669"; description = "PR touches src/ but needs no changelog fragment" },
+    @{ name = "perf-impact-acknowledged"; color = "e4e669"; description = "Accepts a benchmark regression, or a benchmark with no base to compare" },
 
     # Maintenance framework — kind labels (neutral steel: the meta is colorless)
     @{ name = "maintenance";              color = "9aa7b3"; description = "Per-repo parent Maintenance issue (living improvement menu)" },
