@@ -21,25 +21,23 @@ let private mainAsync (args: string array) =
 
         if fileReadResult.Succeeded then
             Console.WriteLine("File read successfully.")
+
+            let successfulWordCount =
+                Try.Run(fun () -> getWordCount fileReadResult.Value)
+
+            if successfulWordCount.Succeeded then
+                Console.WriteLine($"The file contains {successfulWordCount.Value} words.")
+
+            let failingWordCount =
+                Try.Run(fun () -> getWordCount null)
+
+            if failingWordCount.Failed then
+                Console.ForegroundColor <- ConsoleColor.Red
+                Console.WriteLine("An error occurred while attempting to count words.")
+                Console.WriteLine(failingWordCount.ErrorMessage)
         else
             Console.WriteLine("An error occurred while attempting to read the file.")
             Console.WriteLine(fileReadResult.ErrorMessage)
-            Console.ResetColor()
-            return ()
-
-        let successfulWordCount =
-            Try.Run(fun () -> getWordCount fileReadResult.Value)
-
-        if successfulWordCount.Succeeded then
-            Console.WriteLine($"The file contains {successfulWordCount.Value} words.")
-
-        let failingWordCount =
-            Try.Run(fun () -> getWordCount null)
-
-        if failingWordCount.Failed then
-            Console.ForegroundColor <- ConsoleColor.Red
-            Console.WriteLine("An error occurred while attempting to count words.")
-            Console.WriteLine(failingWordCount.ErrorMessage)
 
         Console.ResetColor()
     }
