@@ -75,8 +75,10 @@
 
   <!-- PublicApiAnalyzers: the public surface diverges by TFM. Try.Run<T> /
        Try.RunAsync<T> (and the Result<T> factory returns) yield Result<T?> on
-       net5+ but Result<T> on net462 / netstandard2.0 (see the
-       #if NET5_0_OR_GREATER branches in Try.cs / Result.cs). The shared
+       net8.0+ but Result<T> on net462 / netstandard2.0 (see the
+       #if NET5_0_OR_GREATER branches in Try.cs / Result.cs; net8.0 is the
+       lowest target that defines it, so net5.0-net7.0 consumers resolve to
+       netstandard2.0 and see Result<T>). The shared
        PublicAPI.Shipped.txt (wired in Directory.Build.props) holds the
        TFM-invariant surface; these per-TFM files carry the divergent entries.
        Both files are named PublicAPI.Shipped.txt (analyzer matches by file

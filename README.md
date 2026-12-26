@@ -173,9 +173,10 @@ if (Result.AnyFailed(r1, r2, r3))
 Wrap database calls to get a clean `Result` instead of scattered try/catch:
 
 ```csharp
-// On .NET 5+ Try.RunAsync<T> returns Result<T?> (the nullable-context signature),
-// so this method's return type is Result<Customer?>. On net462 / netstandard2.0
-// it's Result<Customer> instead. Callers use `result.Value!` after checking
+// On .NET 8+ Try.RunAsync<T> returns Result<T?> (the nullable-context signature),
+// so this method's return type is Result<Customer?>. On .NET Framework, and on
+// .NET 5-7 (which get the package's netstandard2.0 build), it's Result<Customer>
+// instead. Callers use `result.Value!` after checking
 // `result.Succeeded` — the Value is non-null on the success path by contract.
 public async Task<Result<Customer?>> GetCustomerByIdAsync(int id, CancellationToken token = default)
 {
@@ -214,7 +215,7 @@ else
 ### Async query returning a list
 
 ```csharp
-// Same nullable-context signature — Result<List<Order>?> on .NET 5+.
+// Same nullable-context signature — Result<List<Order>?> on .NET 8+.
 public async Task<Result<List<Order>?>> GetRecentOrdersAsync(int customerId, CancellationToken token = default)
 {
     return await Try.RunAsync(async () =>
@@ -232,9 +233,9 @@ public async Task<Result<List<Order>?>> GetRecentOrdersAsync(int customerId, Can
 `Result` and `Result<T>` work well as return types from repositories and service layers. You don't need `Try.Run()` to create them -- use the static factory methods directly:
 
 ```csharp
-// On .NET 5+ Result<T>.Success / Failure return Result<T?>; declare
-// the method return type accordingly. On net462 / netstandard2.0
-// the same code compiles with Result<Customer>.
+// On .NET 8+ Result<T>.Success / Failure return Result<T?>; declare
+// the method return type accordingly. On the net462 and netstandard2.0
+// builds (.NET 5-7 use the latter) declare Result<Customer>.
 public class CustomerRepository
 {
     public Result<Customer?> GetById(int id)
@@ -327,7 +328,7 @@ public class CustomersController : ControllerBase
 ### Chaining operations with validation
 
 ```csharp
-// Result<Order?> on .NET 5+, Result<Order> on legacy TFMs — see the
+// Result<Order?> on .NET 8+, Result<Order> on earlier TFMs — see the
 // database example above for the nullable-context rationale.
 public Result<Order?> PlaceOrder(OrderRequest request)
 {
