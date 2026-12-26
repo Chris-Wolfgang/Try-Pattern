@@ -136,6 +136,10 @@ jobs:
               name = r.attrib.get('testName', '?')
               outcome = r.attrib.get('outcome', '?')
               out.append(f'{name}\t{outcome}')
+          # `dotnet test` exits 0 when it finds no tests. Rows that ran nothing would all
+          # match each other, and the diff job would call that agreement.
+          if not any(line.endswith(('\tPassed', '\tFailed')) for line in out):
+              sys.exit('::error::The TRX has no executed test: the adapter found nothing to run.')
           out.sort()
           # Binary write with explicit LF — bypasses stdout's text-mode
           # newline translation which produces CRLF on Windows.
