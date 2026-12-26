@@ -15,7 +15,7 @@ name: PR benchmarks
 
 on:
   pull_request:
-    branches: [main, vNext, develop]
+    branches: [main, develop]
     paths:
       - 'src/**'
       - 'benchmarks/**'
@@ -100,8 +100,8 @@ jobs:
 
       - name: Checkout PR base
         # Use the PR's base SHA (the merge target's tip at the time of PR
-        # creation / last sync), not `base.ref` which drifts as main /
-        # vNext receives new commits after the PR opens.
+        # creation / last sync), not `base.ref` which drifts as the
+        # base branch receives new commits after the PR opens.
         run: |
           git checkout '${{ github.event.pull_request.base.sha }}'
 

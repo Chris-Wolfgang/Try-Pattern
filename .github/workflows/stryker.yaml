@@ -17,7 +17,7 @@ on:
   # (stryker-mutator/stryker-net#3666). The config now lives in
   # tests/Wolfgang.TryPattern.Tests.Unit/ and the Run step cds there.
   pull_request:
-    branches: [main, vNext, develop]
+    branches: [main, develop]
     paths:
       - 'src/**'
       - 'tests/**'
