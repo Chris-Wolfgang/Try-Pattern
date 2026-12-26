@@ -30,6 +30,8 @@
 
 .NOTES
     Requires: GitHub CLI (gh) authenticated with admin permissions
+    Requires: Setup-BranchRuleset.ps1 in the same folder. It is not in this repository; get it
+    from scripts/ in Chris-Wolfgang/repo-template. Without it this script changes nothing and exits 1.
     Install gh: https://cli.github.com/
 #>
 
@@ -42,6 +44,14 @@ param(
     [Alias("y")]
     [switch]$Force
 )
+
+# Setup-BranchRuleset.ps1 creates the replacement ruleset. Check for it before anything else:
+# without it this script would disable every ruleset and leave main with no protection.
+$setupScript = Join-Path $PSScriptRoot "Setup-BranchRuleset.ps1"
+if (-not (Test-Path -LiteralPath $setupScript)) {
+    Write-Host "Setup-BranchRuleset.ps1 not found next to this script; nothing was changed. Get it from scripts/Setup-BranchRuleset.ps1 in Chris-Wolfgang/repo-template, or edit the ruleset in the repository's settings under Rules." -ForegroundColor Red
+    exit 1
+}
 
 # Check if gh CLI is installed
 try {
@@ -268,14 +278,8 @@ if ($errors -gt 0) {
     Write-Host "All changes applied successfully." -ForegroundColor Green
     Write-Host ""
 
-    # Invoke Setup-BranchRuleset.ps1 to create a fresh ruleset
-    $setupScript = Join-Path $PSScriptRoot "Setup-BranchRuleset.ps1"
-    if (Test-Path $setupScript) {
-        Write-Host "Running Setup-BranchRuleset.ps1 to create a fresh ruleset..." -ForegroundColor Cyan
-        Write-Host ""
-        & $setupScript -Repository $Repository
-    } else {
-        Write-Host "Setup-BranchRuleset.ps1 not found. Run it manually to create a fresh ruleset." -ForegroundColor Yellow
-        Write-Host "View rulesets at: https://github.com/$Repository/settings/rules" -ForegroundColor Cyan
-    }
+    # Invoke Setup-BranchRuleset.ps1 (checked at the top) to create a fresh ruleset
+    Write-Host "Running Setup-BranchRuleset.ps1 to create a fresh ruleset..." -ForegroundColor Cyan
+    Write-Host ""
+    & $setupScript -Repository $Repository
 }
