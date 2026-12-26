@@ -6,8 +6,10 @@ name: PR benchmarks
 # after merges to main (backward-looking). This one is the
 # forward-looking signal: run BDN on the PR's HEAD, on its base's
 # tip, diff, and comment the delta on the PR. Fails the workflow if
-# any per-benchmark regression exceeds the configured threshold AND
-# the PR does NOT carry the `perf-impact-acknowledged` label.
+# any per-benchmark regression exceeds the configured threshold, or a
+# benchmark could not be compared with the base, AND the PR does NOT
+# carry the `perf-impact-acknowledged` label. A failed base run fails
+# the workflow: without a base there is nothing to compare.
 #
 # The comment is UPSERTED (found by marker string, edited in place)
 # so successive pushes to the PR replace the top comment rather than
@@ -84,7 +86,7 @@ jobs:
           # BDN writes one report per benchmark class, so copy them all into
           # a directory; a single-file `cp` target fails once there are two.
           mkdir -p /tmp/pr-benchmarks/head
-          cp BenchmarkDotNet.Artifacts/results/*-report-full-compressed.json /tmp/pr-benchmarks/head/ || true
+          cp BenchmarkDotNet.Artifacts/results/*-report-full-compressed.json /tmp/pr-benchmarks/head/
 
       - name: Merge HEAD reports
         run: |
@@ -106,27 +108,39 @@ jobs:
           git checkout '${{ github.event.pull_request.base.sha }}'
 
       - name: Run BDN — PR base
-        working-directory: benchmarks/Wolfgang.TryPattern.Benchmarks
-        # `|| true` — if base branch doesn't have benchmarks (new
-        # project on the PR), the diff step surfaces it as a note
-        # rather than a hard fail.
+        id: base
+        # The one acceptable reason for having no base numbers is that the base
+        # commit has no benchmarks project. Any other failure (build, crash, no
+        # reports) fails here: an empty base would show every benchmark as new
+        # and pass the gate.
         run: |
-          dotnet run -c Release -- --filter "*" --job short --memory --exporters json || true
-          if [ -d BenchmarkDotNet.Artifacts/results ]; then
-            mkdir -p /tmp/pr-benchmarks/base
-            cp BenchmarkDotNet.Artifacts/results/*-report-full-compressed.json /tmp/pr-benchmarks/base/ || true
+          project=benchmarks/Wolfgang.TryPattern.Benchmarks
+          if [ -z "$(git ls-tree HEAD "$project/Wolfgang.TryPattern.Benchmarks.csproj")" ]; then
+            echo "The base commit has no benchmarks project — nothing to compare against."
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
+          echo "present=true" >> "$GITHUB_OUTPUT"
+          cd "$project"
+          dotnet run -c Release -- --filter "*" --job short --memory --exporters json
+          mkdir -p /tmp/pr-benchmarks/base
+          cp BenchmarkDotNet.Artifacts/results/*-report-full-compressed.json /tmp/pr-benchmarks/base/
 
       - name: Merge base reports
+        env:
+          BASE_PRESENT: ${{ steps.base.outputs.present }}
         run: |
+          if [ "$BASE_PRESENT" = "false" ]; then
+            echo '{ "Benchmarks": [] }' > /tmp/pr-benchmarks/base.json
+            exit 0
+          fi
           shopt -s nullglob
           reports=(/tmp/pr-benchmarks/base/*.json)
           if [ ${#reports[@]} -eq 0 ]; then
-            echo "No base BDN reports — this must be a first-of-kind PR that adds benchmarks."
-            echo '{ "Benchmarks": [] }' > /tmp/pr-benchmarks/base.json
-          else
-            jq -s '{ Benchmarks: [.[].Benchmarks[]] }' "${reports[@]}" > /tmp/pr-benchmarks/base.json
+            echo "::error::No BDN report produced from the base run."
+            exit 1
           fi
+          jq -s '{ Benchmarks: [.[].Benchmarks[]] }' "${reports[@]}" > /tmp/pr-benchmarks/base.json
 
       - name: Compute delta + build comment
         id: diff
@@ -169,6 +183,7 @@ jobs:
           keys = sorted(set(base) | set(head))
           rows = []
           regressions = []
+          uncompared = []
           for k in keys:
               b_mean, b_alloc = base.get(k, (None, None))
               h_mean, h_alloc = head.get(k, (None, None))
@@ -182,6 +197,13 @@ jobs:
               t_str, t_pct = delta(h_mean, b_mean)
               a_str, a_pct = delta(h_alloc, b_alloc)
               rows.append((k, t_str, a_str))
+              # BenchmarkDotNet exits 0 when a single benchmark crashes and reports it
+              # without statistics, so check each one. With no benchmarks at all in the
+              # base (the project is new) every benchmark is legitimately new.
+              if k in head and h_mean is None:
+                  uncompared.append((k, 'no measurement from the PR head'))
+              elif base and k in head and b_mean is None:
+                  uncompared.append((k, 'no base measurement (new, renamed, or it failed on the base)'))
               if t_pct is not None and t_pct > t_thresh and h_mean - b_mean >= t_floor:
                   regressions.append((k, 'time', f'+{t_pct:.1f}% / +{h_mean - b_mean:,.0f} ns'))
               if a_pct is not None and a_pct > a_thresh and h_alloc - b_alloc >= a_floor:
@@ -192,7 +214,7 @@ jobs:
           with open(comment_path, 'w') as f:
               f.write(marker + '\n')
               f.write(f'## PR benchmarks vs base ({commit})\n\n')
-              f.write(f'Thresholds: **time > +{t_thresh:g}% and ≥ +{t_floor:g} ns** or **allocations > +{a_thresh:g}% and ≥ +{a_floor:g} B** (or any allocation ≥ {a_floor:g} B where the base allocated none) trigger a gate failure (label `perf-impact-acknowledged` overrides).\n\n')
+              f.write(f'Thresholds: **time > +{t_thresh:g}% and ≥ +{t_floor:g} ns** or **allocations > +{a_thresh:g}% and ≥ +{a_floor:g} B** (or any allocation ≥ {a_floor:g} B where the base allocated none) trigger a gate failure (label `perf-impact-acknowledged` overrides). So does a benchmark that could not be compared with the base.\n\n')
               if not rows:
                   f.write('_No benchmarks executed._\n')
               else:
@@ -205,9 +227,13 @@ jobs:
                   f.write('\n**Regressions exceeding threshold:**\n')
                   for k, kind, detail in regressions:
                       f.write(f'- `{k.rsplit(".", 1)[-1]}` — {kind} {detail}\n')
+              if uncompared:
+                  f.write('\n**Not compared with the base:**\n')
+                  for k, reason in uncompared:
+                      f.write(f'- `{k.rsplit(".", 1)[-1]}` — {reason}\n')
 
           with open(verdict_path, 'w') as f:
-              f.write('regressed' if regressions else 'clean')
+              f.write('regressed' if regressions else 'uncompared' if uncompared else 'clean')
           PY
 
           echo "verdict=$(cat /tmp/pr-benchmarks/verdict.txt)" >> "$GITHUB_OUTPUT"
@@ -245,8 +271,12 @@ jobs:
         run: |
           set -euo pipefail
           ack=$(echo "$LABELS" | jq -r 'index("perf-impact-acknowledged") // empty')
-          if [ "$VERDICT" = "regressed" ] && [ -z "$ack" ]; then
-            echo "::error::Perf regression detected. Add label \`perf-impact-acknowledged\` to override."
+          if [ "$VERDICT" != "clean" ] && [ -z "$ack" ]; then
+            if [ "$VERDICT" = "regressed" ]; then
+              echo "::error::Perf regression detected. Add label \`perf-impact-acknowledged\` to override."
+            else
+              echo "::error::A benchmark could not be compared with the base (see the PR comment). Add label \`perf-impact-acknowledged\` to override."
+            fi
             exit 1
           fi
           echo "Gate OK (verdict=$VERDICT, ack=$ack)."
