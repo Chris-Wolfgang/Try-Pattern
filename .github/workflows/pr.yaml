@@ -596,7 +596,10 @@ jobs:
               # `Category!=Fuzz` excludes the long-run FsCheck properties
               # (FuzzTests.cs) — those run in .github/workflows/fuzz.yaml
               # on a weekly schedule at 100,000 cases per property.
-              dotnet test "$test_proj" \
+              # Zero-tests-ran guard, as on Stages 4/5: dotnet test exits 0 when the adapter finds
+              # nothing. The subshell sets pipefail so `| tee` cannot hide a failing test run.
+              test_log=$(mktemp)
+              ( set -o pipefail; dotnet test "$test_proj" \
                 --configuration Release \
                 --framework "$fw" \
                 --no-build --no-restore \
@@ -604,7 +607,12 @@ jobs:
                 --settings coverlet.runsettings \
                 --results-directory "./TestResults" \
                 --filter "Category!=Fuzz" \
-                --logger "console;verbosity=minimal" || exit 1
+                --logger "console;verbosity=minimal" 2>&1 | tee "$test_log" ) || exit 1
+              if grep -q "No test is available" "$test_log" || ! grep -qiE "total( tests)?:[[:space:]]*[1-9][0-9]*" "$test_log"; then
+                echo "::error file=$test_proj::Zero tests ran for $fw — the test adapter found nothing to execute (missing/incompatible xunit.runner.visualstudio for this TFM?). dotnet test exits 0 in this case, so this guard fails the job instead."
+                exit 1
+              fi
+              rm -f "$test_log"
             done <<< "$frameworks"
             # Record the assembly that ran (only test projects get this far). Same
             # assembly-name rule as the coverage gate below. grep exits 1 when the csproj
@@ -908,6 +916,18 @@ jobs:
           $testProjects | ForEach-Object { Write-Host $_.FullName -ForegroundColor White }
           Write-Host ""
           
+          # `dotnet test` exits 0 when the adapter finds NO tests ("No test is available in ..."),
+          # so an exit code alone would pass a TFM that was never tested. Same matcher as the bash
+          # stages: vstest prints "Total: N" at verbosity=minimal and "Total tests: N" at normal.
+          function Assert-TestsRan([string]$LogPath, [string]$ProjectPath, [string]$Framework) {
+            $testOutput = Get-Content $LogPath -Raw
+            Remove-Item $LogPath -Force -ErrorAction SilentlyContinue
+            if ($testOutput -match 'No test is available' -or $testOutput -notmatch '(?i)total( tests)?:\s*[1-9][0-9]*') {
+              Write-Host "::error file=${ProjectPath}::Zero tests ran for $Framework — the test adapter found nothing to execute (missing/incompatible xunit.runner.visualstudio for this TFM?). dotnet test exits 0 in this case, so this guard fails the job instead."
+              exit 1
+            }
+          }
+
           foreach ($testProj in $testProjects) {
             Write-Host "==========================================" -ForegroundColor Cyan
             Write-Host "Testing project: $($testProj.FullName)" -ForegroundColor Cyan
@@ -983,6 +1003,7 @@ jobs:
               # `Category!=Fuzz` excludes the long-run FsCheck properties
               # (FuzzTests.cs) — those run in fuzz.yaml on a weekly
               # schedule at 100,000 cases per property.
+              $testLog = [System.IO.Path]::GetTempFileName()
               if ($fw -match '^net([5-9]|[1-9][0-9]+)\.') {
                 dotnet test $testProj.FullName `
                   --configuration Release `
@@ -992,20 +1013,21 @@ jobs:
                   --settings coverlet.runsettings `
                   --results-directory "./TestResults" `
                   --filter "Category!=Fuzz" `
-                  --logger "console;verbosity=normal"
+                  --logger "console;verbosity=normal" 2>&1 | Tee-Object -FilePath $testLog
               } else {
                 dotnet test $testProj.FullName `
                   --configuration Release `
                   --framework $fw `
                   --no-build --no-restore `
                   --filter "Category!=Fuzz" `
-                  --logger "console;verbosity=normal"
+                  --logger "console;verbosity=normal" 2>&1 | Tee-Object -FilePath $testLog
               }
 
               if ($LASTEXITCODE -ne 0) {
                 Write-Error "Tests failed for $fw in $($testProj.Name)"
                 exit 1
               }
+              Assert-TestsRan $testLog $testProj.FullName $fw
 
               # Record the assembly that ran with coverage (only test projects get this far).
               if ($fw -match '^net([5-9]|[1-9][0-9]+)\.') {
@@ -1418,7 +1440,10 @@ jobs:
               echo "Testing framework: $fw"
 
               # See the Linux stage for why Category!=Fuzz.
-              dotnet test "$test_proj" \
+              # Zero-tests-ran guard, as on Stages 4/5: dotnet test exits 0 when the adapter finds
+              # nothing. The subshell sets pipefail so `| tee` cannot hide a failing test run.
+              test_log=$(mktemp)
+              ( set -o pipefail; dotnet test "$test_proj" \
                 --configuration Release \
                 --framework "$fw" \
                 --no-build --no-restore \
@@ -1426,7 +1451,12 @@ jobs:
                 --settings coverlet.runsettings \
                 --results-directory "./TestResults" \
                 --filter "Category!=Fuzz" \
-                --logger "console;verbosity=normal" || exit 1
+                --logger "console;verbosity=normal" 2>&1 | tee "$test_log" ) || exit 1
+              if grep -q "No test is available" "$test_log" || ! grep -qiE "total( tests)?:[[:space:]]*[1-9][0-9]*" "$test_log"; then
+                echo "::error file=$test_proj::Zero tests ran for $fw — the test adapter found nothing to execute (missing/incompatible xunit.runner.visualstudio for this TFM?). dotnet test exits 0 in this case, so this guard fails the job instead."
+                exit 1
+              fi
+              rm -f "$test_log"
             done <<< "$frameworks"
             # Record the assembly that ran (only test projects get this far).
             asm=$(grep -oE '<AssemblyName>[^<]+' "$test_proj" 2>/dev/null | head -1 | cut -d'>' -f2 || true)

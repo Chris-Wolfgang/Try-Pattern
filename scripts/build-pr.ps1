@@ -184,11 +184,22 @@ if (-not $SkipTests -and $failed.Count -eq 0) {
                     }
                 }
 
-                dotnet test @testArgs
+                $testLog = [System.IO.Path]::GetTempFileName()
+                dotnet test @testArgs 2>&1 | Tee-Object -FilePath $testLog
+                $testExit = $LASTEXITCODE
+                $testOutput = Get-Content $testLog -Raw
+                Remove-Item $testLog -Force -ErrorAction SilentlyContinue
 
-                if ($LASTEXITCODE -ne 0) {
+                if ($testExit -ne 0) {
                     Write-Fail "  Tests failed for $fw"
                     $failed += "Tests ($fw)"
+                    break
+                }
+
+                # dotnet test exits 0 when the adapter finds nothing. Same matcher as pr.yaml.
+                if ($testOutput -match 'No test is available' -or $testOutput -notmatch '(?i)total( tests)?:\s*[1-9][0-9]*') {
+                    Write-Fail "  Zero tests ran for $fw - the test adapter found nothing to execute"
+                    $failed += "Tests (${fw}: zero tests ran)"
                     break
                 }
             }
