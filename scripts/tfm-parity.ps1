@@ -7,10 +7,10 @@
     Guard 3 of the test-matrix regression guards. Walks the ProjectReference
     graph from every test project the way the build does: for each test TFM,
     the referenced src project contributes the single asset NuGet/MSBuild would
-    select for that consumer (exact TFM match, else the nearest netstandard the
-    consumer can load), and that selected TFM is what carries on to the src
-    project's own references. A src TFM that is never the selected asset for
-    any test TFM is reported - it is built and shipped but never loaded by a
+    select for that consumer (exact TFM match, else the nearest older TFM of the
+    same family, else the newest netstandard the consumer can load), and that
+    selected TFM is what carries on to the src project's own references. A src
+    TFM that is never the selected asset for any test TFM is reported - it is built and shipped but never loaded by a
     test.
 
     Evaluation goes through `dotnet msbuild -getProperty` / `-getItem` with
@@ -63,15 +63,49 @@ function Get-ReferencedProjects([string]$Project, [string]$Tfm) {
     return @($items | ForEach-Object { [System.IO.Path]::GetFullPath((Join-Path $dir $_.Identity)) })
 }
 
+# Family and comparable version of a TFM. 'net462' and 'net48' become 4.6.2 and 4.8, so
+# they sort as versions, not as numbers. netcoreapp and net5.0+ are one family. Returns
+# $null for anything else, platform TFMs (net8.0-windows) included.
+function Get-TfmInfo([string]$Tfm) {
+    if ($Tfm -match '^net(4\d{1,2})$') {
+        return @{ Family = 'netframework'; Version = [version](($Matches[1].ToCharArray()) -join '.') }
+    }
+    if ($Tfm -match '^(netstandard|netcoreapp|net)(\d+\.\d+)$') {
+        $family = if ($Matches[1] -eq 'netstandard') { 'netstandard' } else { 'netcore' }
+        return @{ Family = $family; Version = [version]$Matches[2] }
+    }
+    return $null
+}
+
 # Which asset of a multi-targeted project a consumer built for $ConsumerTfm
-# loads: the exact TFM if the project has it, otherwise the newest netstandard
-# the consumer can reference. Returns $null when nothing is compatible.
+# loads: the exact TFM if the project has it, otherwise the newest one of the
+# consumer's own family that is not newer than the consumer (net48 loads net462,
+# net9.0 loads net8.0), otherwise the newest netstandard the consumer can
+# reference. Returns $null when nothing is compatible.
 function Select-Asset([string]$ConsumerTfm, [string[]]$CandidateTfms) {
     if ($CandidateTfms -contains $ConsumerTfm) { return $ConsumerTfm }
-    $canLoad21 = $ConsumerTfm -match '^(netcoreapp3\.\d|net[5-9]\.0|net[1-9]\d\.0|netstandard2\.1)'
-    $canLoad20 = $canLoad21 -or $ConsumerTfm -match '^(net4(6[1-9]|[7-9]\d*)|netcoreapp2\.\d|netstandard2\.0)'
-    if ($canLoad21 -and $CandidateTfms -contains 'netstandard2.1') { return 'netstandard2.1' }
-    if ($canLoad20 -and $CandidateTfms -contains 'netstandard2.0') { return 'netstandard2.0' }
+    # A platform TFM (net8.0-windows) can load whatever its base TFM can.
+    $consumer = Get-TfmInfo ($ConsumerTfm -replace '-.*$', '')
+    if (-not $consumer) { return $null }
+    $candidates = @(foreach ($tfm in $CandidateTfms) {
+        $info = Get-TfmInfo $tfm
+        if ($info) { [pscustomobject]@{ Tfm = $tfm; Family = $info.Family; Version = $info.Version } }
+    })
+    $netstandardMax = switch ($consumer.Family) {
+        'netstandard' { $consumer.Version }
+        'netframework' { if ($consumer.Version -ge [version]'4.6.1') { [version]'2.0' } else { [version]'0.0' } }
+        'netcore' {
+            if ($consumer.Version -ge [version]'3.0') { [version]'2.1' }
+            elseif ($consumer.Version -ge [version]'2.0') { [version]'2.0' }
+            else { [version]'0.0' }
+        }
+    }
+    $own = @($candidates | Where-Object { $_.Family -eq $consumer.Family -and $_.Version -le $consumer.Version } |
+        Sort-Object Version -Descending)
+    if ($own.Count -gt 0) { return $own[0].Tfm }
+    $standard = @($candidates | Where-Object { $_.Family -eq 'netstandard' -and $_.Version -le $netstandardMax } |
+        Sort-Object Version -Descending)
+    if ($standard.Count -gt 0) { return $standard[0].Tfm }
     return $null
 }
 
