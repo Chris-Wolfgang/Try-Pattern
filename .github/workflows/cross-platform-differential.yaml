@@ -2,15 +2,13 @@ name: Cross-platform differential
 
 # Cross-platform × ARM64 differential per issue #177.
 #
-# pr.yaml already runs the test suite on ubuntu-latest, windows-latest,
-# and macos-latest (all x64) — but the outputs are not DIFFED against
-# each other. A library can pass on all three while behaving subtly
-# differently on one (line-ending handling, culture-sensitive sorts,
-# file-system case sensitivity, timing-dependent assertions). ARM64
-# (Apple Silicon, AWS Graviton, Windows 11 on Arm) was untested until
-# GitHub started providing arm64-hosted runners.
+# pr.yaml already runs the test suite on Linux, Windows and macOS, x64
+# and ARM64 — but the outputs are not DIFFED against each other. A
+# library can pass on all of them while behaving subtly differently on
+# one (line-ending handling, culture-sensitive sorts,
+# file-system case sensitivity, timing-dependent assertions).
 #
-# This workflow re-runs the test suite on 6 (os, arch) rows:
+# This workflow re-runs the test suite on 5 (os, arch) rows:
 #
 #   linux-x64      ubuntu-latest
 #   linux-arm64    ubuntu-24.04-arm
@@ -27,10 +25,11 @@ name: Cross-platform differential
 # catches any real cross-OS behaviour drift.
 #
 # Each row produces a normalized outcome file listing test names +
-# pass/fail/skip. A `diff` job compares all 6 files pairwise and fails
-# the run if ANY row's outcome set differs from the others. Managed IL
-# is arch-independent so the expected diff is empty; a non-empty diff
-# is a real correctness signal.
+# pass/fail/skip, also when a test failed on that row. A `diff` job
+# compares all 5 files and fails the run if ANY row's outcome set differs
+# from the others, or if a row is missing. Managed IL is arch-independent
+# so the expected diff is empty; a non-empty diff is a real correctness
+# signal.
 
 on:
   pull_request:
@@ -95,6 +94,9 @@ jobs:
             --results-directory ./trx
 
       - name: Normalize TRX → outcome list
+        # Also after a failing test: that row's outcomes are the difference this
+        # workflow exists to show. The job itself stays red either way.
+        if: ${{ !cancelled() }}
         shell: bash
         # Two cross-platform encoding gotchas the diff caught, one
         # after the other:
@@ -150,6 +152,7 @@ jobs:
           wc -l ./outcomes/${{ matrix.label }}.txt
 
       - name: Upload outcome file
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: outcome-${{ matrix.label }}
@@ -159,7 +162,7 @@ jobs:
   diff:
     name: Diff outcomes across platforms
     needs: run-tests
-    if: always()
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     steps:
       - name: Download all outcome artifacts
@@ -169,18 +172,27 @@ jobs:
 
       - name: Compare outcomes pairwise
         shell: bash
+        env:
+          # Every label in the run-tests matrix. Keep the two in step: a row missing
+          # from either side fails the comparison.
+          EXPECTED_ROWS: linux-arm64 linux-x64 macos-arm64 windows-arm64 windows-x64
         run: |
           set -euo pipefail
           shopt -s nullglob
           files=(outcomes/outcome-*/*.txt)
-          if [ ${#files[@]} -lt 2 ]; then
-            echo "::warning::Only ${#files[@]} outcome file(s) present — one or more test rows must have failed to upload. Cannot diff."
-            exit 0
-          fi
           echo "Rows collected: ${#files[@]}"
           for f in "${files[@]}"; do
             echo "  $(basename "$f")"
           done
+          # Agreement between the rows that happened to upload proves nothing about
+          # the one that did not, so every expected row must be here.
+          expected=$(tr ' ' '\n' <<< "$EXPECTED_ROWS" | sort)
+          actual=$(for f in "${files[@]}"; do basename "$f" .txt; done | sort)
+          if [ "$expected" != "$actual" ]; then
+            echo "::error::The outcome files do not match the expected rows — a row produced no outcomes, or the matrix and EXPECTED_ROWS disagree. Cannot claim the platforms agree."
+            diff <(echo "$expected") <(echo "$actual") || true
+            exit 1
+          fi
           # Compare every file to the first as reference. A non-empty
           # diff = the library behaves differently on that OS/arch.
           ref="${files[0]}"
