@@ -21,10 +21,11 @@
     <!-- Treat warnings as errors in Release builds -->
     <TreatWarningsAsErrors Condition="'$(Configuration)' == 'Release'">true</TreatWarningsAsErrors>
 
-    <!-- Microsoft.SourceLink.GitHub 11.x depends on System.IO.Hashing 11.x, whose
-         buildTransitive targets print an "doesn't support net8.0" warning for every
-         target below net10.0. SourceLink runs only at build time (PrivateAssets=all),
-         so nothing from it ships in the package; the warning is noise. -->
+    <!-- Microsoft's packages print a "doesn't support <TFM>" build warning for frameworks
+         they no longer support, and TreatWarningsAsErrors turns that into a failed Release
+         build. This repo targets such frameworks on purpose (the tests cover net5.0 to
+         net7.0). No package referenced today prints it; this keeps a dependency update from
+         breaking the build. -->
     <SuppressTfmSupportBuildWarnings>true</SuppressTfmSupportBuildWarnings>
   </PropertyGroup>
 
