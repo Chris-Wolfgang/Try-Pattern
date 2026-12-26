@@ -49,11 +49,8 @@ on:
       - main
 
 concurrency:
-  # The event name is part of the group on purpose: while this migration is in flight, main
-  # still triggers the previous workflow of the same name on the privileged PR trigger, and
-  # that run carries the REQUIRED check names. In one group the pull_request run (starting
-  # seconds later) cancels it and the PR is blocked on "cancelled" required checks; in
-  # separate groups both complete.
+  # The event name is part of the group so that a run for one event never cancels a run for
+  # another. These jobs carry REQUIRED check names, and a "cancelled" required check blocks the PR.
   group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
@@ -1044,9 +1041,9 @@ jobs:
             Write-Host ""
             
             # Test each framework; collect coverage only for .NET 5.0+ TFMs.
-            # netcoreapp3.1 and net4x are tested but excluded from coverage:
-            # netcoreapp3.1 has no matching test TFM on Linux (Stage 1) so its numbers
-            # would not be comparable; net4x cannot use the XPlat collector on Windows.
+            # net4x is tested but excluded from coverage: it cannot use the XPlat collector on
+            # Windows. netcoreapp3.1 is excluded too; the TFM filter above still accepts it, but
+            # no test project here targets it.
             foreach ($fw in $frameworks) {
               Write-Host "Testing framework: $fw" -ForegroundColor Yellow
 

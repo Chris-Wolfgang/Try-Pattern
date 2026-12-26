@@ -34,7 +34,7 @@ name: Cross-platform differential
 
 on:
   pull_request:
-    branches: [main, vNext, develop]
+    branches: [main, develop]
     paths:
       - 'src/**'
       - 'tests/**'
