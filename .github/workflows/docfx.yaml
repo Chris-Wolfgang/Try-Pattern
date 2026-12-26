@@ -585,8 +585,16 @@ jobs:
             # branch below — a rebuild of an older version (deploy_as_latest=false)
             # would otherwise strip the root and leave only /versions/<x>/ paths.
             if ($env:DEPLOY_AS_LATEST -eq 'true') {
+              $keep = @('.git', 'CNAME', '.nojekyll', 'versions', 'dev')
+              # The coverage step may produce nothing (it is allowed to fail). The published
+              # coverage/ folder holds the only copy of the trend history, so replace it only
+              # when this build has a new one.
+              if (-not (Test-Path (Join-Path $siteDir 'coverage'))) {
+                Write-Host "::notice::This build has no coverage report - keeping the published coverage/ folder."
+                $keep += 'coverage'
+              }
               Get-ChildItem -Path $WORK_DIR -Force | Where-Object {
-                $_.Name -notin @('.git', 'CNAME', '.nojekyll', 'versions', 'dev')
+                $_.Name -notin $keep
               } | Remove-Item -Recurse -Force
             } else {
               Write-Host "Skipping root cleanup — DEPLOY_AS_LATEST is not 'true', preserving existing site root."
