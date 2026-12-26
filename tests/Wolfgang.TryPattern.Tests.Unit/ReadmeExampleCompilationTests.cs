@@ -26,6 +26,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Text.RegularExpressions;
+using System.Threading.Tasks;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Xunit.Sdk;
@@ -172,6 +173,36 @@ public class ReadmeExampleCompilationTests
             snippet,
             $"Fix the fence in docfx_project/docs/{page}, or add the stub it needs to the wrapper in ReadmeExampleCompilationTests.AssertFenceCompiles."
         );
+    }
+
+
+
+    [Fact]
+    public async Task Every_PackageReference_in_the_docs_names_the_version_being_built()
+    {
+        // The pages document the API of the version in the csproj, so an older
+        // version in the install snippet gives the reader a different library.
+        // The informational version is "<Version>+<commit>".
+        string version = LibraryAssembly
+            .GetCustomAttribute<AssemblyInformationalVersionAttribute>()!
+            .InformationalVersion
+            .Split('+')[0];
+        string readmePath = LocateReadme();
+        string docsDir = Path.Combine(Path.GetDirectoryName(readmePath)!, "docfx_project", "docs");
+        var regex = new Regex(
+            @"Include=""Wolfgang\.TryPattern"" Version=""(?<version>[^""]+)""",
+            RegexOptions.ExplicitCapture | RegexOptions.NonBacktracking);
+
+        List<string> found = new();
+        foreach (string page in Directory.GetFiles(docsDir, "*.md").Append(readmePath))
+        {
+            string content = await File.ReadAllTextAsync(page, TestCancellation.Token);
+            found.AddRange(regex.Matches(content).Select(m => $"{Path.GetFileName(page)}: {m.Groups["version"].Value}"));
+        }
+
+        // getting-started.md has the install snippet; no match means the regex went stale.
+        Assert.Contains($"getting-started.md: {version}", found);
+        Assert.All(found, f => Assert.EndsWith($": {version}", f, StringComparison.Ordinal));
     }
 
 
