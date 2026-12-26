@@ -25,7 +25,7 @@ name: SourceLink verification
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, develop]
     paths:
       - 'src/**'
       - 'Directory.Build.props'

@@ -18,7 +18,7 @@ name: ABI compatibility
 
 on:
   pull_request:
-    branches: [main, vNext]
+    branches: [main, vNext, develop]
     paths:
       - 'src/**'
       - '.github/api-compat/**'

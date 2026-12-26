@@ -15,7 +15,7 @@ name: PR benchmarks
 
 on:
   pull_request:
-    branches: [main, vNext]
+    branches: [main, vNext, develop]
     paths:
       - 'src/**'
       - 'benchmarks/**'
