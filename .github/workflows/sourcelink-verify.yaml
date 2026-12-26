@@ -62,8 +62,7 @@ jobs:
         with:
           persist-credentials: false
           # Full history so the commit SHA embedded in the PDB (by
-          # SourceLink at pack time, driven by
-          # Microsoft.SourceLink.GitHub) matches a commit that the
+          # the .NET SDK's built-in SourceLink at build time) matches a commit that the
           # GitHub raw endpoint can actually resolve — a shallow
           # checkout still works but full history is cheap and
           # explicit.

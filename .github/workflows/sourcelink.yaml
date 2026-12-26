@@ -2,12 +2,12 @@ name: SourceLink
 
 # End-to-end SourceLink verification.
 #
-# Directory.Build.props enables Microsoft.SourceLink.GitHub + EmbedUntrackedSources
-# and the release packs .snupkg symbol packages. That embeds, into every PDB, a
-# map from each source document to its raw.githubusercontent.com URL at the build
-# commit. If a release mis-tags the commit or the SourceLink map is wrong, a
-# consumer's "step into library source" (F11) silently falls back to a decompiled
-# assembly — and nothing catches it today.
+# The .NET SDK enables SourceLink for GitHub, Directory.Build.props adds
+# EmbedUntrackedSources, and the release packs .snupkg symbol packages. That
+# embeds, into every PDB, a map from each source document to its
+# raw.githubusercontent.com URL at the build commit. If a release mis-tags the
+# commit or the SourceLink map is wrong, a consumer's "step into library source"
+# (F11) silently falls back to a decompiled assembly.
 #
 # `dotnet sourcelink test` closes that gap without needing a live debugger: for
 # every document referenced by the PDB it fetches the mapped GitHub URL and fails
