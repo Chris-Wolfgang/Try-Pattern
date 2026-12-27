@@ -146,39 +146,32 @@ jobs:
         #   - Any URL returns non-2xx
         #   - Any returned content checksum mismatches the PDB record
         #
-        # For a PR run, "URL returns non-2xx" is expected — the
-        # SourceLink URL points at the PR's commit SHA which isn't in
-        # main yet, so the raw endpoint may 404 until merge. Handle
-        # that case by softening the failure on PR events; keep the
-        # hard check for push-to-main and scheduled runs (which are
-        # where drift would silently ship).
+        # Every event is a hard failure, pull requests included: GitHub's raw
+        # endpoint serves the PR's commit before it is merged. That endpoint does
+        # answer 503 now and then, so a failing PDB is retried before it counts.
         run: |
-          set +e
-          any_failed=0
-          while IFS= read -r pdb; do
+          mapfile -t pdbs < <(find ./sourcelink-extracted -name '*.pdb' | sort)
+          if [ ${#pdbs[@]} -eq 0 ]; then
+            echo "::error::No PDBs found in the extracted .snupkg — SourceLink cannot be verified."
+            exit 1
+          fi
+
+          failed=0
+          for pdb in "${pdbs[@]}"; do
             echo "=== $pdb ==="
-            dotnet sourcelink test "$pdb"
-            rc=$?
-            if [ "$rc" -ne 0 ]; then
-              any_failed=1
-              echo "::warning::sourcelink test exit=$rc on $pdb"
-            fi
-          done < <(find ./sourcelink-extracted -name '*.pdb')
-          set -e
-
-          if [ "$any_failed" -eq 0 ]; then
-            echo "✅ All PDBs verified — SourceLink URLs resolve correctly."
-            exit 0
+            for attempt in 1 2 3; do
+              if dotnet sourcelink test "$pdb"; then
+                continue 2
+              fi
+              if [ "$attempt" -lt 3 ]; then
+                echo "Attempt $attempt failed; retrying in $((attempt * 15)) s."
+                sleep $((attempt * 15))
+              fi
+            done
+            echo "::error::SourceLink verification failed for $pdb — a debugger would fall back to decompiled source."
+            failed=1
+          done
+          if [ "$failed" -ne 0 ]; then
+            exit 1
           fi
-
-          # On PR runs, a 404 is expected because the commit isn't on
-          # main yet. Soft-fail (warn but pass) so PRs aren't blocked
-          # on transient not-yet-merged commit URLs.
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            echo "::warning::PR event — SourceLink URL 404 is expected until merge (commit SHA not on main yet). Not failing the PR."
-            exit 0
-          fi
-
-          # push-to-main or schedule or workflow_dispatch — hard fail.
-          echo "::error::SourceLink verification failed on a main-facing event. Investigate before the next release."
-          exit 1
+          echo "✅ All ${#pdbs[@]} PDBs verified — SourceLink URLs resolve correctly."
