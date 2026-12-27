@@ -123,12 +123,4 @@ public class TryRunWhitespaceMessageTests
         Assert.True(r.Failed);
         Assert.Equal("real message", r.ErrorMessage);
     }
-
-
-
-    // Exception.Message is virtual, so a consumer's exception type can return null from it.
-    private sealed class NullMessageException : Exception
-    {
-        public override string Message => null!;
-    }
 }
