@@ -34,7 +34,7 @@ The workflow does **not** use a long-lived `NUGET_API_KEY` secret. The `publish-
 
 **Location:** Settings → Branches → main (or Settings → Rules → Rulesets)
 
-> **Note:** This repo ships `scripts/Fix-BranchRuleset.ps1`, which inspects the existing branch rulesets, shows a plan, and (after confirmation) disables them and recreates the standard configuration. It needs `Setup-BranchRuleset.ps1` from repo-template beside it, which this repo does not ship; without that file it stops before changing anything. Review the plan before confirming. Otherwise configure the equivalent settings manually using the checklist below.
+> **Note:** This repository ships no script that changes rulesets. Configure the settings below in the GitHub UI.
 
 Ensure the following settings are enabled:
 
