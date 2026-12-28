@@ -328,6 +328,9 @@ jobs:
             
             Write-Host "Detected frameworks: $($frameworks -join ', ')" -ForegroundColor Cyan
             
+            # `Category!=Fuzz` on every `dotnet test` below excludes the long-run FsCheck
+            # properties (FuzzTests.cs, 100,000 cases each). They run in fuzz.yaml on a weekly
+            # schedule; pr.yaml excludes them the same way.
             foreach ($fw in $frameworks) {
               if ([string]::IsNullOrWhiteSpace($fw)) {
                 Write-Host "Testing project $($testProj.Name) without explicit --framework (using SDK/MSBuild defaults)" -ForegroundColor Yellow
@@ -339,6 +342,7 @@ jobs:
                   --configuration Release `
                   --no-build `
                   --no-restore `
+                  --filter "Category!=Fuzz" `
                   --collect:"XPlat Code Coverage" `
                   --settings coverlet.runsettings `
                   --results-directory "./TestResults" `
@@ -364,6 +368,7 @@ jobs:
                   --framework $fw `
                   --no-build `
                   --no-restore `
+                  --filter "Category!=Fuzz" `
                   --collect:"XPlat Code Coverage" `
                   --settings coverlet.runsettings `
                   --results-directory "./TestResults" `
@@ -375,6 +380,7 @@ jobs:
                   --framework $fw `
                   --no-build `
                   --no-restore `
+                  --filter "Category!=Fuzz" `
                   --results-directory "./TestResults" `
                   --logger "console;verbosity=minimal" 2>&1 | Tee-Object -FilePath $testLog
               }
