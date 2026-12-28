@@ -42,7 +42,7 @@ This is a C# library that implements the Try Pattern - a design pattern where co
 ### Method Structure
 ```csharp
 // For public methods that may fail, return Result or Result<T>
-// On net5+ Try.RunAsync<T> returns Task<Result<T?>>, so the wrapper does too.
+// On net8.0+ Try.RunAsync<T> returns Task<Result<T?>>, so the wrapper does too.
 public async Task<Result<Order?>> GetOrderAsync(string orderId)
 {
     // Validate arguments - throw for programming errors:
@@ -141,7 +141,7 @@ public async Task RunAsync_Func_when_file_does_not_exist_returns_failed_Result()
 /// <param name="token">Checked before <paramref name="function"/> is invoked; it is not passed into the function.</param>
 /// <returns>A Result<T> containing the value if successful, or an error message if failed.</returns>
 /// <exception cref="ArgumentNullException"><paramref name="function"/> is null.</exception>
-// Shipped shape on net5+ (src/Wolfgang.TryPattern/Try.cs); legacy TFMs use Task<Result<T>> / Func<Task<T>>.
+// Shipped shape in the net8.0+ builds (src/Wolfgang.TryPattern/Try.cs); net462 and netstandard2.0 use Task<Result<T>> / Func<Task<T>>.
 public static async Task<Result<T?>> RunAsync<T>([NotNull] Func<Task<T?>>? function, CancellationToken token = default)
 ```
 
