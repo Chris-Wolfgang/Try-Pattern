@@ -90,6 +90,9 @@ belongs here, so consumers know what to expect in v<NEW-MAJOR + 1>.
   [ADR-0001](../adr/0001-pinned-assembly-version-for-binding-stability.md).
   .NET Framework consumers WILL need a one-time binding redirect at
   this boundary (this is the correct signal for a MAJOR).
+  **Exception: the `0.x → 1.0` guide.** `AssemblyVersion` stays
+  `1.0.0.0` across that cut (ADR-0001, clarification of 2026-12-28), so
+  say that no binding redirect is needed and drop the sentence above.
 - **Public API diff**: attached as `docs/migrations/v<NEW-MAJOR>-api-diff.txt`
   or similar (generated from `PublicAPI.Shipped.txt`), so tooling
   consumers can programmatically enumerate the surface change.
