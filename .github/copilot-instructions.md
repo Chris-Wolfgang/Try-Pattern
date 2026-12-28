@@ -142,7 +142,7 @@ public async Task RunAsync_Func_when_file_does_not_exist_returns_failed_Result()
 /// <returns>A Result<T> containing the value if successful, or an error message if failed.</returns>
 /// <exception cref="ArgumentNullException"><paramref name="function"/> is null.</exception>
 // Shipped shape in the net8.0+ builds (src/Wolfgang.TryPattern/Try.cs); net462 and netstandard2.0 use Task<Result<T>> / Func<Task<T>>.
-public static async Task<Result<T?>> RunAsync<T>([NotNull] Func<Task<T?>>? function, CancellationToken token = default)
+public static async Task<Result<T?>> RunAsync<T>([NotNull] Func<Task<T>>? function, CancellationToken token = default)
 ```
 
 ## Benchmarking
