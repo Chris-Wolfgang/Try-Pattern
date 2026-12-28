@@ -196,6 +196,30 @@ public class RunAsyncActionTests
 
 
     [Fact]
+    public async Task RunAsync_Action_when_token_is_already_canceled_throws_OperationCanceledException_without_running_the_action()
+    {
+        // Arrange
+        using var cts = new CancellationTokenSource();
+        cts.Cancel();
+        var wasRun = false;
+
+        void Action()
+        {
+            wasRun = true;
+        }
+
+        // Act & Assert
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => Try.RunAsync(Action, cts.Token));
+        Assert.False(wasRun, "action should not run when the token is already canceled");
+
+        // Positive control: the probe does flip when the action runs.
+        Action();
+        Assert.True(wasRun);
+    }
+
+
+
+    [Fact]
     public async Task RunAsync_Action_CancellationToken_when_cancellation_is_requested_after_action_started_the_action_is_cancelled()
     {
         using var cts = new CancellationTokenSource();

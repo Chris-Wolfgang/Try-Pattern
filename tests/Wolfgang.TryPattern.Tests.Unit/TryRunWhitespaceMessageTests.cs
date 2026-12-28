@@ -64,6 +64,78 @@ public class TryRunWhitespaceMessageTests
 
 
     [Fact]
+    public void Run_Action_when_exception_message_is_null_returns_Failed_with_the_type_name()
+    {
+        Result r = Try.Run((Action)(() => throw new NullMessageException()));
+
+        Assert.True(r.Failed);
+        Assert.Equal(nameof(NullMessageException), r.ErrorMessage);
+    }
+
+
+    [Fact]
+    public void Run_Generic_when_exception_message_is_null_returns_Failed_with_the_type_name()
+    {
+        Result<int> r = Try.Run<int>(() => throw new NullMessageException());
+
+        Assert.True(r.Failed);
+        Assert.Equal(nameof(NullMessageException), r.ErrorMessage);
+    }
+
+
+    [Fact]
+    public async Task RunAsync_Action_when_exception_message_is_null_returns_Failed_with_the_type_name()
+    {
+        Result r = await Try.RunAsync((Action)(() => throw new NullMessageException()), TestCancellation.Token);
+
+        Assert.True(r.Failed);
+        Assert.Equal(nameof(NullMessageException), r.ErrorMessage);
+    }
+
+
+    [Fact]
+    public async Task RunAsync_FuncTask_when_exception_message_is_null_returns_Failed_with_the_type_name()
+    {
+        Result r = await Try.RunAsync((Func<Task>)(() => throw new NullMessageException()), TestCancellation.Token);
+
+        Assert.True(r.Failed);
+        Assert.Equal(nameof(NullMessageException), r.ErrorMessage);
+    }
+
+
+    [Fact]
+    public async Task RunAsync_Generic_when_exception_message_is_null_returns_Failed_with_the_type_name()
+    {
+        Result<int> r = await Try.RunAsync<int>(() => throw new NullMessageException(), TestCancellation.Token);
+
+        Assert.True(r.Failed);
+        Assert.Equal(nameof(NullMessageException), r.ErrorMessage);
+    }
+
+
+    [Fact]
+    public void Run_Action_when_exception_was_given_a_message_but_reports_null_returns_Failed_with_the_type_name()
+    {
+        Result r = Try.Run((Action)(() => throw new NullMessageException("ignored")));
+
+        Assert.True(r.Failed);
+        Assert.Equal(nameof(NullMessageException), r.ErrorMessage);
+    }
+
+
+    [Fact]
+    public void Run_Action_when_exception_has_an_inner_exception_but_reports_null_returns_Failed_with_the_type_name()
+    {
+        var inner = new InvalidOperationException("inner message");
+
+        Result r = Try.Run((Action)(() => throw new NullMessageException("ignored", inner)));
+
+        Assert.True(r.Failed);
+        Assert.Equal(nameof(NullMessageException), r.ErrorMessage);
+    }
+
+
+    [Fact]
     public void Run_Action_when_exception_message_is_non_whitespace_preserves_it()
     {
         // Regression guard: the fallback path must not kick in when
