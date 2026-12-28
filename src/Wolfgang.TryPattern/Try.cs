@@ -13,7 +13,7 @@ namespace Wolfgang.TryPattern;
 /// <remarks>
 /// When an exception is caught, the failed <see cref="Result"/>'s <see cref="Result.ErrorMessage"/>
 /// is the exception's <see cref="Exception.Message"/>. If that message is null, empty, or
-/// whitespace (which <see cref="Result.Failure(string)"/> would reject), the exception's type
+/// whitespace (which <see cref="Result.Failure(string)"/> would reject), or reading it throws, the exception's type
 /// name (for example <c language="csharp">InvalidOperationException</c>) is used instead, so these methods never
 /// throw from inside their own <see langword="catch"/> block.
 /// <para>
@@ -393,9 +393,22 @@ public static class Try
     // parameterless-ctor variants of some framework exceptions) were
     // getting an ArgumentException out of Try.Run rather than a
     // Failed Result.
+    //
+    // Exception.Message is virtual, so the getter itself can throw. That
+    // is treated the same as an unusable message: the type name is used.
     private static string SafeErrorMessage(Exception ex)
     {
-        string message = ex.Message;
-        return string.IsNullOrWhiteSpace(message) ? ex.GetType().Name : message;
+        string? message;
+
+        try
+        {
+            message = ex.Message;
+        }
+        catch (Exception)
+        {
+            message = null;
+        }
+
+        return string.IsNullOrWhiteSpace(message) ? ex.GetType().Name : message!;
     }
 }
