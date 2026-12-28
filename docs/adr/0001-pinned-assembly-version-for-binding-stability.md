@@ -5,6 +5,23 @@
 - **PR / Issue**: retroactive; original C4 restoration in the v0.3.2
   Tier-1 pilot; regression on `AssemblyVersion` drop-then-restore
   documented in DateTime-Extensions v1.3.0 → v1.3.1 post-mortem.
+- **Clarification (2026-12-28)**: the package is still `0.x`, and the
+  text below only names the `1.x` line. The pin covers every release
+  the package has shipped and will ship up to the first `2.0.0`:
+  - **Every `0.x` release, including a breaking `0.x` MINOR, keeps
+    `1.0.0.0`.** A breaking `0.x` release therefore gives a `net462`
+    consumer no load-time signal; the changelog and a migration guide
+    carry it.
+  - **`1.0.0` keeps `1.0.0.0`.** The `0.x → 1.0` cut does not change the
+    binding identity, so no binding redirect is needed there. `1.0.0.0`
+    was already in use throughout `0.x`, and moving to a lower value
+    would be a version downgrade that breaks existing redirects.
+  - **`2.0.0` is the first bump**, to `2.0.0.0`, as the Consequences
+    section says.
+
+  The package also gained a fifth target framework, `net11.0`, after
+  this record was written; "four target frameworks" below predates it
+  ([#636](https://github.com/Chris-Wolfgang/Try-Pattern/issues/636)).
 
 ## Context
 
