@@ -398,7 +398,7 @@ public static class Try
     // is treated the same as an unusable message: the type name is used.
     private static string SafeErrorMessage(Exception ex)
     {
-        string? message;
+        string message;
 
         try
         {
@@ -406,9 +406,9 @@ public static class Try
         }
         catch (Exception)
         {
-            message = null;
+            message = string.Empty;
         }
 
-        return string.IsNullOrWhiteSpace(message) ? ex.GetType().Name : message!;
+        return string.IsNullOrWhiteSpace(message) ? ex.GetType().Name : message;
     }
 }
