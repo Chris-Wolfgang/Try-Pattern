@@ -60,8 +60,9 @@ gh attestation verify Wolfgang.TryPattern.<version>.nupkg \
   --repo Chris-Wolfgang/Try-Pattern
 ```
 
-Successful output includes the workflow name (`Release on Published
-Release`), the commit SHA the release was cut from, and the OIDC
+Successful output includes the workflow name (`Release on Tag Push`;
+`Release on Published Release` for releases cut before the tag-push
+flow), the commit SHA the release was cut from, and the OIDC
 identity of the workflow that produced the attestation. Any mismatch
 (different repo, tampered file, forged attestation) fails verification.
 
