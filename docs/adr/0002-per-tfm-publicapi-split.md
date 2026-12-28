@@ -10,6 +10,10 @@
   `netstandard2.1` build, so consumers on those frameworks resolve to
   `netstandard2.0` and see the legacy surface
   ([#630](https://github.com/Chris-Wolfgang/Try-Pattern/issues/630)).
+- **Correction (2026-12-28)**: the package now targets five TFMs; `net11.0`
+  was added after this record was written and is a modern TFM for the
+  purposes of the split
+  ([#636](https://github.com/Chris-Wolfgang/Try-Pattern/issues/636)).
 
 ## Context
 
