@@ -959,11 +959,53 @@ jobs:
           Write-Host "✅ All packages published to NuGet.org" -ForegroundColor Green
           Write-Host "==========================================" -ForegroundColor Green
 
-  # Build and deploy versioned documentation via the shared docfx workflow
+  # Decide whether this release's docs also become the site root and versions/latest/.
+  # Every release gets its own versions/<tag>/ folder and a row in the version picker;
+  # only the highest stable vMAJOR.MINOR.PATCH tag is "latest". A prerelease, or a patch
+  # to an older line (v1.2.4 after v1.3.0), must not replace the root.
+  resolve-docs-latest:
+    name: Resolve Docs Latest
+    needs: validate-release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      deploy-as-latest: ${{ steps.resolve.outputs.deploy-as-latest }}
+    steps:
+      - name: Compare this tag with the highest stable tag
+        id: resolve
+        shell: bash
+        env:
+          TAG_NAME: ${{ github.ref_name }}
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}.git
+        run: |
+          set -euo pipefail
+          stable_re='^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'
+
+          # An unreadable tag list must fail the job: read as "no tags", it would make any
+          # release look like the highest one.
+          tags="$(git ls-remote --tags --refs "$REPO_URL" 'v*' | sed 's#.*refs/tags/##')"
+          highest="$(printf '%s\n' "$tags" | grep -E "$stable_re" | sort -V | tail -n 1 || true)"
+
+          if [[ ! "$TAG_NAME" =~ $stable_re ]]; then
+            latest=false
+            echo "::notice::'$TAG_NAME' is not a stable vMAJOR.MINOR.PATCH tag - its docs go to versions/$TAG_NAME/ only."
+          elif [[ "$TAG_NAME" != "$highest" ]]; then
+            latest=false
+            echo "::notice::'$TAG_NAME' is not the highest stable tag ('$highest' is) - its docs go to versions/$TAG_NAME/ only."
+          else
+            latest=true
+            echo "::notice::'$TAG_NAME' is the highest stable tag - its docs also become the site root and versions/latest/."
+          fi
+          echo "deploy-as-latest=$latest" >> "$GITHUB_OUTPUT"
+
+  # Build and deploy versioned documentation via the shared docfx workflow.
+  # Runs only after the package is on NuGet.org, so the site never documents a version
+  # that failed to publish.
   # Note: reusable workflow jobs called via `uses:` do not require `runs-on` in the caller
   trigger-docs:
     name: Build & Deploy Documentation
-    needs: validate-release
+    needs: [validate-release, publish-nuget, resolve-docs-latest]
     permissions:
       contents: write  # Required by docfx.yaml to push to gh-pages branch
     # GitHub's `$/` self-repository syntax is preferred here, but actionlint
@@ -972,6 +1014,7 @@ jobs:
     uses: ./.github/workflows/docfx.yaml  # zizmor: ignore[self-repository]
     with:
       version: ${{ github.ref_name }}
+      deploy_as_latest: ${{ needs.resolve-docs-latest.outputs.deploy-as-latest == 'true' }}
 
   # Attach NuGet packages, the reproducible-build manifest and coverage report to the
   # GitHub Release, then publish it. The release is always a DRAFT while assets are
