@@ -172,6 +172,15 @@ without overwriting the `/versions/latest/` alias and the site-root
 `index.html` (which loads the picker bootstrap; the picker JS itself
 reads `versions.json` for the version list).
 
+A release run sets `deploy_as_latest` itself: `release.yaml`'s
+`Resolve Docs Latest` job passes true only when the tag being released
+is the highest stable `vMAJOR.MINOR.PATCH` tag. A prerelease
+(`v1.3.0-beta.1`) or a patch to an older line (`v1.2.4` after `v1.3.0`)
+gets its own `/versions/<v>/` folder and a row in the picker, and the
+site root and `/versions/latest/` stay on the highest stable release.
+In that case only the root `versions.json` is replaced. Release docs
+deploy after the NuGet publish job succeeds.
+
 Result on gh-pages:
 
 ```
