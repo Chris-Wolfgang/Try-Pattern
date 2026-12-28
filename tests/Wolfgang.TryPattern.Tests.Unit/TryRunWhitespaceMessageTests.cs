@@ -114,6 +114,28 @@ public class TryRunWhitespaceMessageTests
 
 
     [Fact]
+    public void Run_Action_when_exception_was_given_a_message_but_reports_null_returns_Failed_with_the_type_name()
+    {
+        Result r = Try.Run((Action)(() => throw new NullMessageException("ignored")));
+
+        Assert.True(r.Failed);
+        Assert.Equal(nameof(NullMessageException), r.ErrorMessage);
+    }
+
+
+    [Fact]
+    public void Run_Action_when_exception_has_an_inner_exception_but_reports_null_returns_Failed_with_the_type_name()
+    {
+        var inner = new InvalidOperationException("inner message");
+
+        Result r = Try.Run((Action)(() => throw new NullMessageException("ignored", inner)));
+
+        Assert.True(r.Failed);
+        Assert.Equal(nameof(NullMessageException), r.ErrorMessage);
+    }
+
+
+    [Fact]
     public void Run_Action_when_exception_message_is_non_whitespace_preserves_it()
     {
         // Regression guard: the fallback path must not kick in when
@@ -122,13 +144,5 @@ public class TryRunWhitespaceMessageTests
 
         Assert.True(r.Failed);
         Assert.Equal("real message", r.ErrorMessage);
-    }
-
-
-
-    // Exception.Message is virtual, so a consumer's exception type can return null from it.
-    private sealed class NullMessageException : Exception
-    {
-        public override string Message => null!;
     }
 }
