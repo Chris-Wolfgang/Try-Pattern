@@ -5,6 +5,11 @@
 - **PR / Issue**: [#211](https://github.com/Chris-Wolfgang/Try-Pattern/pull/211)
   (original split), [#228](https://github.com/Chris-Wolfgang/Try-Pattern/pull/228)
   (`Value.get` migration).
+- **Correction (2026-12-26)**: "modern TFMs" below means the package's
+  `net8.0` and later builds. There is no `net5.0`, `net6.0`, `net7.0` or
+  `netstandard2.1` build, so consumers on those frameworks resolve to
+  `netstandard2.0` and see the legacy surface
+  ([#630](https://github.com/Chris-Wolfgang/Try-Pattern/issues/630)).
 
 ## Context
 
@@ -15,7 +20,7 @@ csproj. The analyzer emits RS0016 ("symbol not declared") and RS0017
 the compilation exactly matches one line in the manifest.
 
 Try-Pattern targets four TFMs: `net462`, `netstandard2.0`, `net8.0`,
-`net10.0`. On the modern TFMs (`net5.0+` and `netstandard2.1+`), C# 8
+`net10.0`. On the modern TFMs (`net8.0` and later), C# 8
 nullable reference types are enabled and several methods return
 nullable-annotated types:
 
