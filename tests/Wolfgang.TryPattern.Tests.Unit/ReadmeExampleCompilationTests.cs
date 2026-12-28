@@ -28,6 +28,7 @@ using System.Reflection;
 using System.Text.RegularExpressions;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Xunit.Sdk;
 
 namespace Wolfgang.TryPattern.Tests.Unit;
 
@@ -175,25 +176,40 @@ public class ReadmeExampleCompilationTests
 
 
 
+    [Fact]
+    public void A_fence_that_only_produces_a_compiler_warning_fails_the_check()
+    {
+        // CS8602: r.Value may be null.
+        const string snippet = "Result<string?> r = Try.Run<string?>(() => null); Console.WriteLine(r.Value.Length);";
+
+        var failure = Assert.ThrowsAny<XunitException>(() => AssertFenceCompiles("Sample fence", "WarningFence", snippet, "hint"));
+
+        Assert.Contains("warning CS8602", failure.Message, StringComparison.Ordinal);
+    }
+
+
+
     private static void AssertFenceCompiles(string label, string assemblyName, string snippet, string hint)
     {
         // Wrap in an async method body so `await` / free-standing
         // statements both compile. Async is superset — synchronous
-        // snippets ignore it. The members after Run are stubs for the
-        // free names the fences use; locals in a fence shadow them.
+        // snippets ignore it. The other members are stubs for the free
+        // names the fences use; locals in a fence shadow them. The
+        // fields are protected because the compiler warns about a
+        // private field that a fence does not use.
         string source = $$"""
             {{SnippetPreamble}}
 
             public class Fence
             {
-                private System.Net.Http.HttpClient httpClient = new();
-                private string url = "https://example.com";
-                private string path = "in.txt";
-                private string tempPath = "temp.txt";
-                private string userInput = "42";
-                private string name = "", email = "";
-                private int age;
-                private CancellationToken cancellationToken;
+                protected System.Net.Http.HttpClient httpClient = new();
+                protected string url = "https://example.com";
+                protected string path = "in.txt";
+                protected string tempPath = "temp.txt";
+                protected string userInput = "42";
+                protected string name = "", email = "";
+                protected int age;
+                protected CancellationToken cancellationToken;
 
                 public async System.Threading.Tasks.Task Run(
                     System.Collections.Generic.IEnumerable<int> largeDataSet)
@@ -235,19 +251,22 @@ public class ReadmeExampleCompilationTests
                 OutputKind.DynamicallyLinkedLibrary,
                 nullableContextOptions: NullableContextOptions.Enable));
 
-        List<Diagnostic> errors = compilation.GetDiagnostics()
-            .Where(d => d.Severity == DiagnosticSeverity.Error)
+        // Warnings count too: a snippet that warns here (a nullable warning,
+        // typically) breaks the build of a reader who copies it into a project
+        // with TreatWarningsAsErrors. No warning ID is exempt.
+        List<Diagnostic> problems = compilation.GetDiagnostics()
+            .Where(d => d.Severity >= DiagnosticSeverity.Warning)
             .ToList();
 
         // Unconditional so the message builder runs on a pass too (a
         // failure-only branch can never reach the 100% test-coverage gate).
         Assert.True
         (
-            errors.Count == 0,
+            problems.Count == 0,
             CompileFailureMessage.Format
             (
-                $"{label} failed to compile.",
-                errors,
+                $"{label} does not compile without errors and warnings.",
+                problems,
                 snippet,
                 hint
             )
