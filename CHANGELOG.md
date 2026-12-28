@@ -229,7 +229,7 @@ MINOR remains SemVer-compliant.
 
 ### Notes
 
-- Bug #273 exists in every released version 0.3.5 and earlier; the
+- Bug #273 exists in every released version 0.3.4 and earlier; the
   fix in this release restores the intended
   never-throws-from-catch invariant.
 - The Stryker `break: 60` threshold is a conservative starting
@@ -240,7 +240,10 @@ MINOR remains SemVer-compliant.
   #175 (Coyote / concurrency stress) left open for future
   consideration.
 
-## [0.3.5] - 2026-07-14
+## 0.3.5 - 2026-07-14 (not released; shipped in 0.4.0)
+
+There is no 0.3.5 tag, GitHub release or NuGet package. The version was
+prepared, then the changes below shipped in 0.4.0.
 
 CI + tooling round. No public API or runtime behaviour change in
 `Wolfgang.TryPattern` itself; PATCH bump per SemVer. Notable in this
