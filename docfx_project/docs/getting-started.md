@@ -67,7 +67,7 @@ An async lambda that returns a value binds to `Try.RunAsync<T>(Func<Task<T>>, Ca
 
 ```csharp
 var result = await Try.RunAsync(
-    () => httpClient.GetStringAsync(url)
+    async () => await httpClient.GetStringAsync(url)
 );
 
 if (result.Succeeded)
@@ -94,7 +94,7 @@ Async operations support cancellation:
 
 ```csharp
 var result = await Try.RunAsync(
-    () => httpClient.GetStringAsync(url),
+    async () => await httpClient.GetStringAsync(url),
     cancellationToken
 );
 ```
