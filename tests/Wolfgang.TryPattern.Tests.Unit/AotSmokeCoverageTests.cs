@@ -3,7 +3,9 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using Microsoft.CodeAnalysis.CSharp;
 
 namespace Wolfgang.TryPattern.Tests.Unit;
 
@@ -11,11 +13,12 @@ namespace Wolfgang.TryPattern.Tests.Unit;
 /// Keeps the Native AOT smoke app (tests/Wolfgang.TryPattern.AotSmoke) in step
 /// with the public API: every member listed in the PublicAPI baseline files must
 /// have at least one <c>Check("&lt;member&gt;", ...)</c> in the smoke app, so a new
-/// public member cannot ship without being exercised under Native AOT.
+/// public member, or a new overload of an existing one, cannot ship without being
+/// exercised under Native AOT.
 /// </summary>
 /// <remarks>
-/// Plain string parsing on purpose: [GeneratedRegex] emits source-generated code
-/// into this assembly, which the 100% test-assembly coverage gate would count.
+/// No [GeneratedRegex] on purpose: it emits source-generated code into
+/// this assembly, which the 100% test-assembly coverage gate would count.
 /// </remarks>
 public class AotSmokeCoverageTests
 {
@@ -45,7 +48,7 @@ public class AotSmokeCoverageTests
 
         // Guards the parser itself: if it stopped recognising the files, an empty
         // set would make the comparison below pass vacuously.
-        Assert.Contains("Try.RunAsync<T>", publicMembers);
+        Assert.Contains("Try.RunAsync<T>(Func<Task<T>>, CancellationToken)", publicMembers);
         Assert.Equal
         (
             Array.Empty<string>(),
@@ -55,20 +58,57 @@ public class AotSmokeCoverageTests
 
 
 
-    // "static Wolfgang.TryPattern.Result.Failure(string! errorMessage) -> ..." -> "Result.Failure"
+    [Theory]
+    [InlineData("Wolfgang.TryPattern.Result<T>.Value.get -> T?", "Result<T>.Value")]
+    [InlineData("Wolfgang.TryPattern.Result.Result(bool succeeded, string? errorMessage) -> void", "Result.Result(bool, string)")]
+    [InlineData("static Wolfgang.TryPattern.Result.Success() -> Wolfgang.TryPattern.Result!", "Result.Success()")]
+    [InlineData("static Wolfgang.TryPattern.Result.Flatten(params Wolfgang.TryPattern.Result![]? results) -> Wolfgang.TryPattern.Result!", "Result.Flatten(Result[])")]
+    [InlineData("static Wolfgang.TryPattern.Result.Flatten(System.Collections.Generic.IEnumerable<Wolfgang.TryPattern.Result!>? results) -> Wolfgang.TryPattern.Result!", "Result.Flatten(IEnumerable<Result>)")]
+    [InlineData("static Wolfgang.TryPattern.Try.RunAsync(System.Action? action, System.Threading.CancellationToken token = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Wolfgang.TryPattern.Result!>!", "Try.RunAsync(Action, CancellationToken)")]
+    [InlineData("static Wolfgang.TryPattern.Try.RunAsync(System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task!>? function, System.Threading.CancellationToken token = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Wolfgang.TryPattern.Result!>!", "Try.RunAsync(Func<CancellationToken, Task>, CancellationToken)")]
+    public void A_PublicAPI_line_reduces_to_the_member_name_and_its_parameter_types(string publicApiLine, string expectedKey)
+    {
+        ArgumentNullException.ThrowIfNull(publicApiLine);
+
+        Assert.Equal(new[] { expectedKey }, MemberKey(publicApiLine));
+    }
+
+
+
+    // "static Wolfgang.TryPattern.Result.Failure(string! errorMessage) -> ..." -> "Result.Failure(string)"
     // "Wolfgang.TryPattern.Result<T>.Value.get -> T?"                        -> "Result<T>.Value"
-    // Type declarations ("Wolfgang.TryPattern.Result<T>") have neither "(" nor
-    // " ->", and the "#nullable enable" header lacks the namespace; both yield nothing.
+    // The parameter types are part of the key so that each overload needs its own
+    // check. Nullable annotations are not: they differ between the modern and the
+    // legacy baseline file for the same member.
+    // Type declarations ("Wolfgang.TryPattern.Result<T>") have no " ->", and the
+    // "#nullable enable" header lacks the namespace; both yield nothing.
     private static IEnumerable<string> MemberKey(string line)
     {
         var text = line.StartsWith("static ", StringComparison.Ordinal) ? line["static ".Length..] : line;
-        var end = new[] { text.IndexOf('(', StringComparison.Ordinal), text.IndexOf(" ->", StringComparison.Ordinal) }
-            .Where(i => i > 0)
-            .DefaultIfEmpty(-1)
-            .Min();
-        return text.StartsWith(Namespace, StringComparison.Ordinal) && end > 0
-            ? [text[Namespace.Length..end].Replace(".get", "", StringComparison.Ordinal)]
-            : [];
+        var arrow = text.LastIndexOf(" ->", StringComparison.Ordinal);
+        if (!text.StartsWith(Namespace, StringComparison.Ordinal) || arrow < 0)
+        {
+            return [];
+        }
+
+        var member = text[Namespace.Length..arrow];
+        var open = member.IndexOf('(', StringComparison.Ordinal);
+        return open < 0
+            ? [member.Replace(".get", "", StringComparison.Ordinal)]
+            : [$"{member[..open]}({string.Join(", ", ParameterTypes(member[open..]))})"];
+    }
+
+
+
+    // "(System.Action? action, System.Threading.CancellationToken token = ...)" -> "Action", "CancellationToken"
+    private static IEnumerable<string> ParameterTypes(string parameterList)
+    {
+        // "!" (not null) is PublicAPI file notation, not C#; both markers go so that Roslyn can parse the rest.
+        var unannotated = parameterList.Replace("!", "", StringComparison.Ordinal).Replace("?", "", StringComparison.Ordinal);
+        return SyntaxFactory
+            .ParseParameterList(unannotated)
+            .Parameters
+            .Select(p => Regex.Replace(p.Type!.ToString(), @"(\w+\.)+", "", RegexOptions.ExplicitCapture | RegexOptions.NonBacktracking));
     }
 
 
