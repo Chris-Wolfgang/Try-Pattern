@@ -412,4 +412,30 @@ public class RunAsyncFuncTests
         await Function();
         Assert.True(wasInvoked);
     }
+
+
+    // The next two tests are compile checks as much as run checks (#626): this project builds with
+    // nullable enabled and warnings as errors, so a Task<string>-returning lambda or method group
+    // passed directly must bind without CS8619 / CS8621.
+    [Fact]
+    public async Task RunAsync_Func_accepts_a_lambda_that_returns_a_Task_of_a_non_nullable_reference_type()
+    {
+        var result = await Try.RunAsync(() => Task.FromResult("value"), TestCancellation.Token);
+
+        Assert.True(result.Succeeded);
+        Assert.Equal("value", result.Value);
+    }
+
+
+
+    [Fact]
+    public async Task RunAsync_Func_accepts_a_method_group_that_returns_a_Task_of_a_non_nullable_reference_type()
+    {
+        static Task<string> GetNameAsync() => Task.FromResult("name");
+
+        var result = await Try.RunAsync(GetNameAsync, TestCancellation.Token);
+
+        Assert.True(result.Succeeded);
+        Assert.Equal("name", result.Value);
+    }
 }

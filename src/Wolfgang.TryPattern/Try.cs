@@ -327,7 +327,7 @@ public static class Try
     /// <see cref="OperationCanceledException"/> escape.
     /// </exception>
 #if NET5_0_OR_GREATER
-    public static async Task<Result<T?>> RunAsync<T>([NotNull] Func<Task<T?>>? function, CancellationToken token = default)
+    public static async Task<Result<T?>> RunAsync<T>([NotNull] Func<Task<T>>? function, CancellationToken token = default)
     {
         if (function == null)
         {
