@@ -41,21 +41,32 @@ Ensure the following settings are enabled:
   - **Single developer repos:** 0 approvals (default)
   - **Multi-developer repos:** 1+ approvals (recommended)
 - ✅ **Require status checks to pass before merging**
-  - Required checks should include the following status check contexts:
+  - The `main` ruleset requires these status check contexts:
     - "Stage 1: Linux Tests (.NET 5.0-10.0) + Coverage Gate"
     - "Stage 2: Windows Tests (.NET 5.0-10.0, Framework 4.6.2-4.8.1)"
     - "Stage 3: macOS Tests (.NET 6.0-10.0)"
+    - "Stage 4: Linux ARM64 Tests"
+    - "Stage 5: Windows ARM64 Tests"
     - "Security Scan (DevSkim)"
     - "Security Scan (CodeQL) (csharp)"
     - "Secrets Scan (gitleaks)"
     - "Detect .NET Projects"
     - "ReSharper InspectCode"
+    - "Protected Files Guard" (from `protected-files.yaml`; the PR security model depends on it, see [WORKFLOW_SECURITY.md](WORKFLOW_SECURITY.md))
+    - "AOT smoke (linux-x64)" and "AOT smoke (linux-arm64)" (from `aot-smoke.yaml`)
+  - The ruleset is the source of truth; this list was last compared with it on 2026-12-26. To read the live list:
+
+    ```bash
+    gh api repos/Chris-Wolfgang/Try-Pattern/rules/branches/main --jq '.[] | select(.type == "required_status_checks") | .parameters.required_status_checks[].context'
+    ```
+
   - `pr.yaml` also runs "Changelog Fragment Check"; it is not a required check on the `main` ruleset today.
 - ✅ **Require branches to be up to date before merging**
 - ✅ **Require conversation resolution before merging**
 - ✅ **Do not allow bypassing the above settings** (recommended, even for admins)
-- ✅ **Restrict deletions**
-- ✅ **Require linear history** (optional but recommended)
+- ✅ **Restrict deletions** and **Block force pushes**
+- ✅ **Require linear history** (on in this repository, with squash and rebase as the allowed merge methods)
+- ✅ **Require code scanning results** (CodeQL: security alerts "High or higher", alerts "Errors") and **Require code quality results** (severity "Errors")
 
 **What this does:** Ensures all code merged to `main` has passed comprehensive validation, preventing broken releases.
 
