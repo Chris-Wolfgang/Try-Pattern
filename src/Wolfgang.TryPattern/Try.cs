@@ -327,6 +327,10 @@ public static class Try
     /// <see cref="OperationCanceledException"/> escape.
     /// </exception>
 #if NET5_0_OR_GREATER
+    [SuppressMessage(
+        "ApiDesign",
+        "RS0026:Do not add multiple public overloads with optional parameters",
+        Justification = "A shipped overload whose parameter annotation changed, not a new one. The RunAsync overloads all take an optional token; the delegate types (Action, Func<Task>, Func<Task<T>>) differ, so the optional token cannot make a call ambiguous.")]
     public static async Task<Result<T?>> RunAsync<T>([NotNull] Func<Task<T>>? function, CancellationToken token = default)
     {
         if (function == null)
@@ -398,7 +402,7 @@ public static class Try
     // is treated the same as an unusable message: the type name is used.
     private static string SafeErrorMessage(Exception ex)
     {
-        string? message;
+        string message;
 
         try
         {
@@ -406,9 +410,9 @@ public static class Try
         }
         catch (Exception)
         {
-            message = null;
+            message = string.Empty;
         }
 
-        return string.IsNullOrWhiteSpace(message) ? ex.GetType().Name : message!;
+        return string.IsNullOrWhiteSpace(message) ? ex.GetType().Name : message;
     }
 }
