@@ -89,7 +89,7 @@ resharper_return_type_can_be_not_nullable_highlighting = none
 # the analyzer's advice would trip NREs during the weekly fuzz run.
 resharper_condition_is_always_true_or_false_according_to_nullable_api_contract_highlighting = none
 
-# S8969: Result<T>.Value is typed `T?` on net5+ (see Result.cs) so
+# S8969: Result<T>.Value is typed `T?` on net8.0+ (see Result.cs) so
 # `result.Value!.FirstName` in tests is required for the compiler,
 # even after `Assert.True(result.Succeeded)`. Sonar sees the assert
 # and infers non-null, but that inference doesn't propagate to the
