@@ -64,7 +64,14 @@ recorded on the Scorecard code-scanning alerts named in each row.
 | `CII-Best-Practices` | No OpenSSF Best Practices badge (alert #133) | The badge is a manual application not warranted for this library's scope; a 0 here is expected. | 2026-08-19 |
 | `Branch-Protection` | Protection "not maximal" (alert #72, false positive) | Scorecard reads the legacy branch-protection API; `main` is protected by repository ruleset 15084801, which Scorecard does not read. | 2026-08-19 |
 | `Token-Permissions` | Job-level `contents: write` in `release.yaml` (2 jobs), `docfx.yaml` and `benchmarks.yaml` (alerts #148-#151) | Each is a single job that pushes to `gh-pages` or uploads release assets; top-level permissions are `contents: read`. The scope cannot be narrower. The current scan scores this check 10. | 2026-08-19 |
-| `Dangerous-Workflow` | `pull_request_target` checking out `refs/pull/*/head` in `pr.yaml` (alerts #73-#79) | Intentional: trusted config is re-fetched from `origin/main`, `persist-credentials: false`, top-level `contents: read`. Documented in the `pr.yaml` header. The current scan scores this check 10. | 2026-08-19 |
+
+`Dangerous-Workflow` has no accepted finding. Alerts #73-#79 were dismissed
+while `pr.yaml` ran on `pull_request_target` and checked out the PR head; since
+[#500](https://github.com/Chris-Wolfgang/Try-Pattern/pull/500) it runs on
+`pull_request`. The one workflow left on `pull_request_target`,
+`protected-files.yaml`, checks nothing out (see
+[WORKFLOW_SECURITY.md](WORKFLOW_SECURITY.md)). A new `Dangerous-Workflow`
+finding is therefore a real regression: fix it, do not dismiss it.
 
 Not yet triaged: `Signed-Releases` (0), `Contributors` (0) and
 `Pinned-Dependencies` (7) have no dismissed alert and no recorded
