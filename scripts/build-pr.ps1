@@ -186,6 +186,8 @@ if (-not $SkipTests -and $failed.Count -eq 0) {
                     $testProj.FullName,
                     '--configuration', 'Release',
                     '--framework', $fw,
+                    # Same exclusion as pr.yaml: the long-run FsCheck properties run in fuzz.yaml.
+                    '--filter', 'Category!=Fuzz',
                     '--logger', 'console;verbosity=normal'
                 )
 
