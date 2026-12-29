@@ -350,8 +350,8 @@ dotnet_diagnostic.CA1707.severity = error
 
 # Source code - strict rules
 [src/**/*.cs]
-# Documentation is required through GenerateDocumentationFile (Directory.Build.props
-# turns it on for src/) - a public member without a doc comment is CS1591, an
+# Documentation is required through GenerateDocumentationFile (the src/ project
+# file turns it on) - a public member without a doc comment is CS1591, an
 # error in Release builds.
 
 # Library code awaits with ConfigureAwait(false): a library that captures the
