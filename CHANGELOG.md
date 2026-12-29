@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-28
+
+### Fixed
+
+- `Try.Run` and `Try.RunAsync` now return a failed `Result` carrying the exception's type name when the caught exception's `Message` getter itself throws, instead of letting that second exception escape. (#694)
+- On .NET 8 and later, `Try.RunAsync<T>` now takes `Func<Task<T>>` instead of `Func<Task<T?>>`, so passing a `Task<string>`-returning lambda or method group directly no longer raises CS8619/CS8621 in a nullable-enabled project. The return type is unchanged (`Task<Result<T?>>`) and the compiled signature is the same. (#695)
+
+### Documentation
+
+- The README now says the `Result<T?>` signatures apply on .NET 8 and later; .NET 5-7 projects get the `netstandard2.0` build, which returns `Result<T>`. (#684)
+
+### Internal
+
+- `PackageValidationBaselineVersion` advances to 0.6.0 now that the release is on the NuGet CDN, so the next release validates its API surface against what actually shipped. (#614)
+
 ## [0.6.0] - 2026-12-07
 
 ### Breaking changes
@@ -569,7 +584,8 @@ Initial release.
   catch any exception, and return a `Result` / `Result<T>` instead of throwing.
 - `Result` (`Succeeded`, `Failed`, `ErrorMessage`) and `Result<T>` (adds `Value`).
 
-[Unreleased]: https://github.com/Chris-Wolfgang/Try-Pattern/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/Chris-Wolfgang/Try-Pattern/compare/v0.6.1...HEAD
+[0.6.1]: https://github.com/Chris-Wolfgang/Try-Pattern/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/Chris-Wolfgang/Try-Pattern/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/Chris-Wolfgang/Try-Pattern/compare/v0.4.1...v0.5.0
 [0.4.1]: https://github.com/Chris-Wolfgang/Try-Pattern/compare/v0.4.0...v0.4.1
