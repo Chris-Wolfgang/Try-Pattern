@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796701067367,
+  "lastUpdate": 1798566388117,
   "repoUrl": "https://github.com/Chris-Wolfgang/Try-Pattern",
   "entries": {
     "BenchmarkDotNet": [
@@ -1806,6 +1806,120 @@ window.BENCHMARK_DATA = {
             "value": 2879323.6171875,
             "unit": "ns",
             "range": "± 120621.24286473297"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "distinct": true,
+          "id": "d03ece53a7fae919fc448754de97dfea7de9646e",
+          "message": "release: v0.6.1\n\nPATCH from 0.6.0: two fixes and no new public surface. The version comes\nfrom scripts/changelog.ps1, which derives a patch from fix, docs and\ninternal fragments.\n\n- <Version> 0.6.0 -> 0.6.1 (AssemblyVersion stays 1.0.0.0, the package\n  validation baseline stays 0.6.0).\n- CHANGELOG: the four fragments assembled into [0.6.1] - 2026-12-28.\n- PublicAPI: the RunAsync<T> annotation change folded from Unshipped into\n  the modern Shipped baseline.\n- getting-started.md install snippet shows 0.6.1.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+          "timestamp": "2026-12-29T12:43:25-05:00",
+          "tree_id": "b0756fd4ad0e1f27b18521ec42fa51ba2083a4bc",
+          "url": "https://github.com/Chris-Wolfgang/Try-Pattern/commit/d03ece53a7fae919fc448754de97dfea7de9646e"
+        },
+        "date": 1798566386696,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.TryPattern.Benchmarks.ResultBenchmarks.Flatten_AllSucceeded",
+            "value": 11.504352788130442,
+            "unit": "ns",
+            "range": "± 0.06715635179178804"
+          },
+          {
+            "name": "Wolfgang.TryPattern.Benchmarks.ResultBenchmarks.Flatten_OneFailed",
+            "value": 19.207288841406505,
+            "unit": "ns",
+            "range": "± 0.11134488222004037"
+          },
+          {
+            "name": "Wolfgang.TryPattern.Benchmarks.ResultBenchmarks.Flatten_AllFailed",
+            "value": 189.30793595314026,
+            "unit": "ns",
+            "range": "± 0.593705004790747"
+          },
+          {
+            "name": "Wolfgang.TryPattern.Benchmarks.ResultBenchmarks.AnyFailed_AllSucceeded",
+            "value": 12.282292405764261,
+            "unit": "ns",
+            "range": "± 0.04592203180130812"
+          },
+          {
+            "name": "Wolfgang.TryPattern.Benchmarks.ResultBenchmarks.AllSucceeded_AllSucceeded",
+            "value": 11.963997016350428,
+            "unit": "ns",
+            "range": "± 0.4234512039066703"
+          },
+          {
+            "name": "Wolfgang.TryPattern.Benchmarks.TryBenchmarks.Action_Success",
+            "value": 1568.5651270548503,
+            "unit": "ns",
+            "range": "± 3.0790591627901556"
+          },
+          {
+            "name": "Wolfgang.TryPattern.Benchmarks.TryBenchmarks.Action_WithException",
+            "value": 1465901.7369791667,
+            "unit": "ns",
+            "range": "± 4958.847203422631"
+          },
+          {
+            "name": "Wolfgang.TryPattern.Benchmarks.TryBenchmarks.RunAsync_Action_Success",
+            "value": 730845.4099934896,
+            "unit": "ns",
+            "range": "± 11551.48357609454"
+          },
+          {
+            "name": "Wolfgang.TryPattern.Benchmarks.TryBenchmarks.RunAsync_Action_WithException",
+            "value": 7185775.4296875,
+            "unit": "ns",
+            "range": "± 24679.684077768638"
+          },
+          {
+            "name": "Wolfgang.TryPattern.Benchmarks.TryBenchmarks.RunAsync_FuncTask_Success",
+            "value": 19845.435913085938,
+            "unit": "ns",
+            "range": "± 343.6629845770034"
+          },
+          {
+            "name": "Wolfgang.TryPattern.Benchmarks.TryBenchmarks.RunAsync_FuncTask_WithException",
+            "value": 3195731.6119791665,
+            "unit": "ns",
+            "range": "± 27087.088752299613"
+          },
+          {
+            "name": "Wolfgang.TryPattern.Benchmarks.TryBenchmarks.Run_Func_Success",
+            "value": 6007.201642354329,
+            "unit": "ns",
+            "range": "± 8.946150374040007"
+          },
+          {
+            "name": "Wolfgang.TryPattern.Benchmarks.TryBenchmarks.Run_Func_WithException",
+            "value": 1467165.7916666667,
+            "unit": "ns",
+            "range": "± 8379.368927729136"
+          },
+          {
+            "name": "Wolfgang.TryPattern.Benchmarks.TryBenchmarks.RunAsync_Func_Success",
+            "value": 28890.67271931966,
+            "unit": "ns",
+            "range": "± 134.7266658191125"
+          },
+          {
+            "name": "Wolfgang.TryPattern.Benchmarks.TryBenchmarks.RunAsync_Func_WithException",
+            "value": 3158583.9192708335,
+            "unit": "ns",
+            "range": "± 7301.818720726067"
           }
         ]
       }
