@@ -76,6 +76,16 @@ function Restore-LocalTools {
     return $true
 }
 
+# Asks MSBuild for a property or item of one project. Throws when the evaluation fails, so a
+# broken probe can never read as an empty answer and quietly skip a project.
+function Get-MSBuildValue([string]$Project, [string[]]$Arguments) {
+    $output = @(dotnet msbuild $Project -noLogo -p:Configuration=Release @Arguments)
+    if ($LASTEXITCODE -ne 0) {
+        throw "MSBuild evaluation failed ($($Arguments -join ' ')): $($output -join [Environment]::NewLine)"
+    }
+    return ($output | Out-String).Trim()
+}
+
 # ============================================================================
 # STEP 1: Restore and Build
 # ============================================================================
@@ -148,14 +158,19 @@ if (-not $SkipTests -and $failed.Count -eq 0) {
             # refuses the VSTest `dotnet test` path on the .NET 10+ SDK. IsTestProject
             # comes from Microsoft.NET.Test.Sdk's props, imported per TFM after restore,
             # so check it per framework and fall back to the PackageReference itself
-            # (synced from repo-template's build-pr.ps1).
+            # (synced from repo-template's build-pr.ps1). A probe that fails is a failure.
             $isTestProject = $false
-            foreach ($fw in $frameworks) {
-                $isTest = (dotnet msbuild $testProj.FullName -noLogo -p:Configuration=Release "-p:TargetFramework=$fw" -getProperty:IsTestProject 2>$null |
-                    Where-Object { $_ -and "$_".Trim() } | Select-Object -Last 1)
-                if (("$isTest" -replace '^IsTestProject[=:]\s*', '').Trim() -ieq 'true') { $isTestProject = $true; break }
-                $refs = (dotnet msbuild $testProj.FullName -noLogo -p:Configuration=Release "-p:TargetFramework=$fw" -getItem:PackageReference 2>$null | Out-String)
-                if ($refs.Trim() -and ((ConvertFrom-Json $refs).Items.PackageReference | Where-Object { $_.Identity -ieq 'Microsoft.NET.Test.Sdk' })) { $isTestProject = $true; break }
+            try {
+                foreach ($fw in $frameworks) {
+                    if ((Get-MSBuildValue $testProj.FullName @("-p:TargetFramework=$fw", '-getProperty:IsTestProject')) -ieq 'true') { $isTestProject = $true; break }
+                    $refs = Get-MSBuildValue $testProj.FullName @("-p:TargetFramework=$fw", '-getItem:PackageReference')
+                    if ($refs -match '"Identity":\s*"Microsoft\.NET\.Test\.Sdk"') { $isTestProject = $true; break }
+                }
+            }
+            catch {
+                Write-Fail "  $($_.Exception.Message)"
+                $failed += "Tests ($($testProj.BaseName): MSBuild evaluation)"
+                break
             }
             if (-not $isTestProject) {
                 Write-Host "  Not a test project (no IsTestProject / Microsoft.NET.Test.Sdk) — skipping dotnet test" -ForegroundColor Yellow
@@ -171,6 +186,8 @@ if (-not $SkipTests -and $failed.Count -eq 0) {
                     $testProj.FullName,
                     '--configuration', 'Release',
                     '--framework', $fw,
+                    # Same exclusion as pr.yaml: the long-run FsCheck properties run in fuzz.yaml.
+                    '--filter', 'Category!=Fuzz',
                     '--logger', 'console;verbosity=normal'
                 )
 
@@ -184,11 +201,22 @@ if (-not $SkipTests -and $failed.Count -eq 0) {
                     }
                 }
 
-                dotnet test @testArgs
+                $testLog = [System.IO.Path]::GetTempFileName()
+                dotnet test @testArgs 2>&1 | Tee-Object -FilePath $testLog
+                $testExit = $LASTEXITCODE
+                $testOutput = Get-Content $testLog -Raw
+                Remove-Item $testLog -Force -ErrorAction SilentlyContinue
 
-                if ($LASTEXITCODE -ne 0) {
+                if ($testExit -ne 0) {
                     Write-Fail "  Tests failed for $fw"
                     $failed += "Tests ($fw)"
+                    break
+                }
+
+                # dotnet test exits 0 when the adapter finds nothing. Same matcher as pr.yaml.
+                if ($testOutput -match 'No test is available' -or $testOutput -notmatch '(?i)total( tests)?:\s*[1-9][0-9]*') {
+                    Write-Fail "  Zero tests ran for $fw - the test adapter found nothing to execute"
+                    $failed += "Tests (${fw}: zero tests ran)"
                     break
                 }
             }
@@ -302,6 +330,7 @@ if (-not $SkipSecurity) {
     # A global `devskim` lookup used to fail silently when ~/.dotnet/tools was not on
     # PATH: analyze never ran, no results file was written, and the step reported
     # "No security issues found". Any failure to run is now a failure.
+    # licenseurl-mappings.json is excluded for the reason given in pr.yaml.
     $devskimRan = $false
     if (Restore-LocalTools) {
         dotnet devskim analyze `
@@ -309,7 +338,7 @@ if (-not $SkipSecurity) {
             --file-format text `
             --output-file devskim-results.txt `
             --ignore-rule-ids DS176209 `
-            --ignore-globs "**/api/**,**/CoverageReport/**,**/TestResults/**"
+            --ignore-globs "**/api/**,**/CoverageReport/**,**/TestResults/**,**/license/licenseurl-mappings.json"
         # Mirror pr.yaml, where a non-zero exit fails the DevSkim step.
         $devskimExit = $LASTEXITCODE
         $devskimRan = ($devskimExit -eq 0)
@@ -323,18 +352,34 @@ if (-not $SkipSecurity) {
     }
     elseif (Test-Path "devskim-results.txt") {
         $results = Get-Content "devskim-results.txt" -Raw
-        if ($results -and $results -match '(?i)(error|critical|high)') {
+        # Same rules as pr.yaml, which explains them: every finding line fails whatever its
+        # severity, and so does any line that is neither a finding nor the guidance link.
+        # Keep the matcher and the exclusions in step with pr.yaml.
+        $findingPattern = '^.+:[0-9]+:[0-9]+:[0-9]+:[0-9]+ \[[A-Za-z]+\] DS[0-9]+'
+        $lines = @("$results" -split '\r?\n' | Where-Object { $_.Trim() })
+        $findings = @($lines | Where-Object { $_ -match $findingPattern })
+        $unrecognised = @($lines | Where-Object {
+            $_ -notmatch $findingPattern -and $_ -notmatch '^For guidance on reported issues visit '
+        })
+        if ($unrecognised.Count -gt 0) {
             Write-Host $results
-            Write-Fail "DevSkim found security issues"
+            Write-Fail "devskim-results.txt has lines that are neither a finding nor the guidance link, so findings cannot be counted"
+            $failed += "DevSkim"
+        }
+        elseif ($findings.Count -gt 0) {
+            Write-Host $results
+            Write-Fail "DevSkim reported $($findings.Count) finding(s) - every finding fails this gate"
             $failed += "DevSkim"
         }
         else {
-            Write-Pass "No critical security issues found"
+            Write-Pass "No DevSkim findings"
         }
         Remove-Item "devskim-results.txt" -ErrorAction SilentlyContinue
     }
     else {
-        Write-Pass "No security issues found"
+        # DevSkim writes the file even with zero findings, so no file means no scan.
+        Write-Fail "devskim-results.txt was not written - the DevSkim scan cannot be evaluated"
+        $failed += "DevSkim"
     }
 }
 

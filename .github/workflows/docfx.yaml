@@ -146,17 +146,18 @@ jobs:
         run: dotnet build --configuration Release --no-restore
         shell: pwsh
 
-      - name: Install DocFX
-        run: dotnet tool update docfx --global || dotnet tool install docfx --global
+      - name: Restore CI tools (DocFX, ReportGenerator)
+        # Pinned in .config/dotnet-tools.json (a protected file); never installed unversioned.
+        run: dotnet tool restore
         shell: pwsh
 
       - name: Build DocFX Metadata
-        run: docfx metadata
+        run: dotnet docfx metadata
         working-directory: docfx_project
         shell: pwsh
 
       - name: Build Docs
-        run: docfx build
+        run: dotnet docfx build
         working-directory: docfx_project
         shell: pwsh
 
@@ -188,8 +189,8 @@ jobs:
           # so re-running the full matrix during docs deploy multiplies job
           # time and adds extra failure surface for older targets. Pin to
           # net10.0 — the modern target that's always present in this fleet.
-          dotnet test --configuration Release --no-build --no-restore --framework net10.0 --collect:"XPlat Code Coverage" --settings coverlet.runsettings --results-directory ./coverage-raw 2>&1 | Out-Host
-          dotnet tool update -g dotnet-reportgenerator-globaltool 2>$null || dotnet tool install -g dotnet-reportgenerator-globaltool 2>$null
+          # `Category!=Fuzz` excludes the long-run FsCheck properties, which run in fuzz.yaml.
+          dotnet test --configuration Release --no-build --no-restore --framework net10.0 --filter "Category!=Fuzz" --collect:"XPlat Code Coverage" --settings coverlet.runsettings --results-directory ./coverage-raw 2>&1 | Out-Host
           $coverageFiles = @(Get-ChildItem -Path ./coverage-raw -Recurse -Filter "coverage.cobertura.xml" -ErrorAction SilentlyContinue)
           if ($coverageFiles.Count -eq 0) {
             Write-Host "::notice::No coverage files generated - skipping coverage report step"
@@ -220,8 +221,34 @@ jobs:
             Write-Host "::notice::Could not restore prior coverage history ($($_.Exception.Message)) - starting fresh."
           }
 
-          reportgenerator "-reports:$reports" "-targetdir:$outDir" "-reporttypes:Html;TextSummary" "-historydir:$historyDir"
+          dotnet reportgenerator "-reports:$reports" "-targetdir:$outDir" "-reporttypes:Html;TextSummary" "-historydir:$historyDir"
           Write-Host "Coverage report (with trend) written to $outDir"
+
+      - name: Compute destination directory
+        # Determines the versioned subfolder name for the docs deployment (e.g. /v1.2.3/).
+        # Uses the explicit 'version' input when provided; otherwise falls back to
+        # github.ref_name so the workflow works without callers passing a version.
+        # Sanitization steps (applied in order):
+        #   1. Replace forward slashes with hyphens (prevents nested paths).
+        #   2. Replace any character outside [A-Za-z0-9._-] with a hyphen.
+        #   3. Collapse consecutive hyphens into one.
+        #   4. Strip leading dots and hyphens (avoids hidden/awkward directory names).
+        #   5. Fall back to "latest" if the result is empty, ".", or "..".
+        id: dest
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          REF_NAME: ${{ github.ref_name }}
+        shell: pwsh
+        run: |
+          $raw = if ($env:INPUT_VERSION -ne '') { $env:INPUT_VERSION } else { $env:REF_NAME }
+          $sanitized = $raw -replace '/', '-'
+          $sanitized = $sanitized -replace '[^A-Za-z0-9._\-]', '-'
+          $sanitized = $sanitized -replace '-{2,}', '-'
+          $sanitized = $sanitized -replace '^[.\-]+', ''
+          if ([string]::IsNullOrEmpty($sanitized) -or $sanitized -eq '.' -or $sanitized -eq '..') {
+            $sanitized = 'latest'
+          }
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "dir=$sanitized"
 
       - name: Generate versions.json
         # Produces versions.json consumed by the DocFX version-switcher dropdown.
@@ -233,10 +260,30 @@ jobs:
         #   [{ "version": "latest", "url": "/<repo>/versions/latest/" }, { "version": "v1.2.3", "url": "/<repo>/versions/v1.2.3/" }]
         # URLs must include the repo path segment because this is a GitHub Pages project site
         # (https://<owner>.github.io/<repo>/), not a root user/org site.
+        #
+        # Only versions whose docs exist are listed (same rule as build-all-versions.yaml):
+        # the folders already on gh-pages plus the one this run deploys. A tag whose docs
+        # build failed would otherwise be a dead link in the picker.
         env:
           GITHUB_REPOSITORY: ${{ github.repository }}
+          VERSION_DIR: ${{ steps.dest.outputs.dir }}
         shell: pwsh
         run: |
+          # An unreadable gh-pages must fail the step: read as "no docs published", it
+          # would empty the version picker.
+          $publishedDocs = @()
+          $branch = git ls-remote --heads origin gh-pages
+          if ($LASTEXITCODE -ne 0) { Write-Host "::error::git ls-remote failed for gh-pages."; exit 1 }
+          if ($branch) {
+            git fetch --no-tags --depth=1 origin gh-pages 2>&1 | Out-Host
+            if ($LASTEXITCODE -ne 0) { Write-Host "::error::git fetch failed for gh-pages."; exit 1 }
+            $files = @(git ls-tree -r --name-only FETCH_HEAD -- versions/)
+            if ($LASTEXITCODE -ne 0) { Write-Host "::error::git ls-tree failed for gh-pages."; exit 1 }
+            $publishedDocs = @($files | ForEach-Object { if ($_ -match '^versions/([^/]+)/index\.html$') { $Matches[1] } })
+          }
+          # The next step needs to know which published entries still have docs.
+          Set-Content -Path (Join-Path $env:RUNNER_TEMP 'published-docs.txt') -Value $publishedDocs -Encoding utf8NoBOM
+
           $tags = git tag -l 'v*' | Where-Object { $_ -ne '' }
 
           # Strict SemVer pattern: vMAJOR.MINOR.PATCH or vMAJOR.MINOR.PATCH-PRERELEASE
@@ -343,6 +390,10 @@ jobs:
           # "latest" points to the versions/latest/ folder; each version points to versions/<tag>/.
           [array]$versions = @([PSCustomObject]@{ version = 'latest'; url = "${base}versions/latest/" })
           foreach ($t in $orderedTags) {
+            if ($t -cnotin $publishedDocs -and $t -cne $env:VERSION_DIR) {
+              Write-Host "::notice::Leaving $t out of versions.json: it has no docs on gh-pages."
+              continue
+            }
             $versions += [PSCustomObject]@{ version = $t; url = "${base}versions/$t/" }
           }
 
@@ -354,17 +405,15 @@ jobs:
         # Initiative D6 — guard against accidentally wiping the version selector.
         # Fetches the currently-deployed versions.json from the published
         # GitHub Pages URL (https://<owner>.github.io/<repo>/versions.json) and confirms
-        # the newly-generated one has at least as many entries AND retains every
-        # previously-published version label. If anything shrunk or went missing,
-        # abort the deploy so the version selector cannot be wiped by accident.
-        # Only runs when an actual root-touching deploy is happening:
-        # - inputs.deploy_to_pages != false (otherwise it's a dry-run and
-        #   nothing deploys at all)
-        # - inputs.deploy_as_latest != false (otherwise the deploy writes
-        #   only versions/<dir>/ and never touches the root versions.json,
-        #   so there's nothing for the preservation guard to protect — a
-        #   transient Pages-fetch failure would block a legitimate rebuild)
-        if: inputs.deploy_to_pages != false && inputs.deploy_as_latest != false
+        # the newly-generated one retains every previously-published version whose
+        # docs still exist on gh-pages. If one went missing, abort the deploy so the
+        # version selector cannot be wiped by accident. An entry with no docs is a
+        # dead link and may go.
+        # Runs on every real deploy (inputs.deploy_to_pages != false; otherwise it's a
+        # dry-run and nothing deploys at all). A deploy that is not "latest" still
+        # replaces the root versions.json so the picker lists the new version, so it
+        # needs the same guard.
+        if: inputs.deploy_to_pages != false
         env:
           # github.event.repository is missing under workflow_call, so derive the
           # repo name from github.repository ("owner/repo") instead — works under
@@ -435,44 +484,20 @@ jobs:
           }
           $existingCount = @($existing).Count
           $newCount = @($new).Count
-          if ($newCount -lt $existingCount) {
-            Write-Error "versions.json would lose entries: existing=$existingCount, new=$newCount. Aborting deploy."
-            exit 1
-          }
+          $publishedDocs = @(Get-Content (Join-Path $env:RUNNER_TEMP 'published-docs.txt') -ErrorAction Stop)
           $existingVersions = @($existing) | ForEach-Object { $_.version }
           $newVersions = @($new) | ForEach-Object { $_.version }
-          $missing = @($existingVersions | Where-Object { $_ -notin $newVersions })
+          $gone = @($existingVersions | Where-Object { $_ -notin $newVersions })
+          $dead = @($gone | Where-Object { $_ -ne 'latest' -and $_ -cnotin $publishedDocs })
+          if ($dead.Count -gt 0) {
+            Write-Host "::warning::Dropping version(s) with no docs on gh-pages from versions.json: $($dead -join ', ')"
+          }
+          $missing = @($gone | Where-Object { $_ -notin $dead })
           if ($missing.Count -gt 0) {
             Write-Error "Previous versions missing from new versions.json: $($missing -join ', '). Aborting deploy."
             exit 1
           }
           Write-Host "versions.json preservation OK: existing=$existingCount, new=$newCount."
-
-      - name: Compute destination directory
-        # Determines the versioned subfolder name for the docs deployment (e.g. /v1.2.3/).
-        # Uses the explicit 'version' input when provided; otherwise falls back to
-        # github.ref_name so the workflow works without callers passing a version.
-        # Sanitization steps (applied in order):
-        #   1. Replace forward slashes with hyphens (prevents nested paths).
-        #   2. Replace any character outside [A-Za-z0-9._-] with a hyphen.
-        #   3. Collapse consecutive hyphens into one.
-        #   4. Strip leading dots and hyphens (avoids hidden/awkward directory names).
-        #   5. Fall back to "latest" if the result is empty, ".", or "..".
-        id: dest
-        env:
-          INPUT_VERSION: ${{ inputs.version }}
-          REF_NAME: ${{ github.ref_name }}
-        shell: pwsh
-        run: |
-          $raw = if ($env:INPUT_VERSION -ne '') { $env:INPUT_VERSION } else { $env:REF_NAME }
-          $sanitized = $raw -replace '/', '-'
-          $sanitized = $sanitized -replace '[^A-Za-z0-9._\-]', '-'
-          $sanitized = $sanitized -replace '-{2,}', '-'
-          $sanitized = $sanitized -replace '^[.\-]+', ''
-          if ([string]::IsNullOrEmpty($sanitized) -or $sanitized -eq '.' -or $sanitized -eq '..') {
-            $sanitized = 'latest'
-          }
-          Add-Content -Path $env:GITHUB_OUTPUT -Value "dir=$sanitized"
 
       - name: Deploy docs to GitHub Pages
         # Assembles the full gh-pages state and pushes a single commit, avoiding the
@@ -482,6 +507,7 @@ jobs:
         #   versions/<version>/   – versioned docs (real DocFX index.html)
         #   versions/latest/      – latest alias   (real DocFX index.html) [deploy_as_latest only]
         #   /                     – version-picker index.html + shared assets [deploy_as_latest only]
+        #   /versions.json        – the picker's list [always]
         #
         # Stale root files from the previous build are removed before copying new content,
         # so outdated DocFX assets do not linger.  The versions/ folder is always preserved
@@ -558,8 +584,16 @@ jobs:
             # branch below — a rebuild of an older version (deploy_as_latest=false)
             # would otherwise strip the root and leave only /versions/<x>/ paths.
             if ($env:DEPLOY_AS_LATEST -eq 'true') {
+              $keep = @('.git', 'CNAME', '.nojekyll', 'versions', 'dev')
+              # The coverage step may produce nothing (it is allowed to fail). The published
+              # coverage/ folder holds the only copy of the trend history, so replace it only
+              # when this build has a new one.
+              if (-not (Test-Path (Join-Path $siteDir 'coverage'))) {
+                Write-Host "::notice::This build has no coverage report - keeping the published coverage/ folder."
+                $keep += 'coverage'
+              }
               Get-ChildItem -Path $WORK_DIR -Force | Where-Object {
-                $_.Name -notin @('.git', 'CNAME', '.nojekyll', 'versions', 'dev')
+                $_.Name -notin $keep
               } | Remove-Item -Recurse -Force
             } else {
               Write-Host "Skipping root cleanup — DEPLOY_AS_LATEST is not 'true', preserving existing site root."
@@ -644,6 +678,12 @@ jobs:
               # Deploy site-root assets (root index.html + picker JS at /public/, etc.)
               Copy-Item -Path "$siteDir/*" -Destination $WORK_DIR -Recurse -Force
               Write-Host "✅ Copied site-root assets"
+            } else {
+              # Not the latest version: the root and versions/latest/ keep their content,
+              # but the picker reads the ROOT versions.json, so replace that one file or
+              # this version would have docs and no row in the dropdown.
+              Copy-Item -LiteralPath (Join-Path $siteDir 'versions.json') -Destination (Join-Path $WORK_DIR 'versions.json') -Force
+              Write-Host "✅ Updated root versions.json (root and versions/latest/ left as they are)"
             }
 
             # Single commit and push.
