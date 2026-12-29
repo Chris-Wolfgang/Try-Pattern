@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<coverage version="1.0" date="2026-12-29_18-32-36" tag="">
+  <assembly name="Wolfgang.TryPattern">
+    <class name="Wolfgang.TryPattern.Result" coveredlines="69" coverablelines="69" totallines="384" coveredbranches="46" totalbranches="46" coveredcodeelements="10" fullcoveredcodeelements="10" totalcodeelements="10" />
+    <class name="Wolfgang.TryPattern.Result`1" coveredlines="8" coverablelines="8" totallines="384" coveredbranches="4" totalbranches="4" coveredcodeelements="4" fullcoveredcodeelements="4" totalcodeelements="4" />
+    <class name="Wolfgang.TryPattern.Try" coveredlines="43" coverablelines="43" totallines="418" coveredbranches="12" totalbranches="12" coveredcodeelements="6" fullcoveredcodeelements="6" totalcodeelements="6" />
+  </assembly>
+  <assembly name="Wolfgang.TryPattern.Tests.Concurrency">
+    <class name="Wolfgang.TryPattern.Tests.Concurrency.ConcurrencyStressTests" coveredlines="149" coverablelines="149" totallines="268" coveredbranches="52" totalbranches="64" coveredcodeelements="14" fullcoveredcodeelements="14" totalcodeelements="14" />
+  </assembly>
+  <assembly name="Wolfgang.TryPattern.Tests.Unit">
+    <class name="Wolfgang.TryPattern.Tests.Unit.AotSmokeCoverageTests" coveredlines="43" coverablelines="43" totallines="135" coveredbranches="13" totalbranches="14" coveredcodeelements="6" fullcoveredcodeelements="6" totalcodeelements="6" />
+    <class name="Wolfgang.TryPattern.Tests.Unit.CompileFailureMessage" coveredlines="7" coverablelines="7" totallines="34" coveredbranches="0" totalbranches="0" coveredcodeelements="1" fullcoveredcodeelements="1" totalcodeelements="1" />
+    <class name="Wolfgang.TryPattern.Tests.Unit.CompileFailureMessageTests" coveredlines="14" coverablelines="14" totallines="32" coveredbranches="0" totalbranches="0" coveredcodeelements="1" fullcoveredcodeelements="1" totalcodeelements="1" />
+    <class name="Wolfgang.TryPattern.Tests.Unit.DocExampleCompilationTests" coveredlines="70" coverablelines="70" totallines="179" coveredbranches="15" totalbranches="20" coveredcodeelements="4" fullcoveredcodeelements="4" totalcodeelements="4" />
+    <class name="Wolfgang.TryPattern.Tests.Unit.GlobalizationInvarianceTests" coveredlines="90" coverablelines="90" totallines="170" coveredbranches="4" totalbranches="4" coveredcodeelements="9" fullcoveredcodeelements="9" totalcodeelements="9" />
+    <class name="Wolfgang.TryPattern.Tests.Unit.NullMessageException" coveredlines="7" coverablelines="7" totallines="32" coveredbranches="0" totalbranches="0" coveredcodeelements="4" fullcoveredcodeelements="4" totalcodeelements="4" />
+    <class name="Wolfgang.TryPattern.Tests.Unit.Person" coveredlines="2" coverablelines="2" totallines="7" coveredbranches="0" totalbranches="0" coveredcodeelements="2" fullcoveredcodeelements="2" totalcodeelements="2" />
+    <class name="Wolfgang.TryPattern.Tests.Unit.PropertyTests" coveredlines="44" coverablelines="44" totallines="136" coveredbranches="24" totalbranches="32" coveredcodeelements="6" fullcoveredcodeelements="6" totalcodeelements="6" />
+    <class name="Wolfgang.TryPattern.Tests.Unit.ReadmeExampleCompilationTests" coveredlines="142" coverablelines="142" totallines="322" coveredbranches="22" totalbranches="30" coveredcodeelements="10" fullcoveredcodeelements="10" totalcodeelements="10" />
+    <class name="Wolfgang.TryPattern.Tests.Unit.ResultOfTTests" coveredlines="69" coverablelines="69" totallines="207" coveredbranches="0" totalbranches="0" coveredcodeelements="11" fullcoveredcodeelements="11" totalcodeelements="11" />
+    <class name="Wolfgang.TryPattern.Tests.Unit.ResultTests" coveredlines="142" coverablelines="142" totallines="407" coveredbranches="9" totalbranches="18" coveredcodeelements="34" fullcoveredcodeelements="34" totalcodeelements="34" />
+    <class name="Wolfgang.TryPattern.Tests.Unit.RunActionTests" coveredlines="34" coverablelines="34" totallines="106" coveredbranches="2" totalbranches="4" coveredcodeelements="11" fullcoveredcodeelements="11" totalcodeelements="11" />
+    <class name="Wolfgang.TryPattern.Tests.Unit.RunAsyncActionTests" coveredlines="86" coverablelines="86" totallines="253" coveredbranches="0" totalbranches="0" coveredcodeelements="22" fullcoveredcodeelements="22" totalcodeelements="22" />
+    <class name="Wolfgang.TryPattern.Tests.Unit.RunAsyncFuncTaskTests" coveredlines="81" coverablelines="81" totallines="210" coveredbranches="4" totalbranches="4" coveredcodeelements="17" fullcoveredcodeelements="17" totalcodeelements="17" />
+    <class name="Wolfgang.TryPattern.Tests.Unit.RunAsyncFuncTests" coveredlines="167" coverablelines="167" totallines="441" coveredbranches="12" totalbranches="12" coveredcodeelements="35" fullcoveredcodeelements="35" totalcodeelements="35" />
+    <class name="Wolfgang.TryPattern.Tests.Unit.RunFuncTests" coveredlines="80" coverablelines="80" totallines="198" coveredbranches="4" totalbranches="8" coveredcodeelements="18" fullcoveredcodeelements="18" totalcodeelements="18" />
+    <class name="Wolfgang.TryPattern.Tests.Unit.TestCancellation" coveredlines="1" coverablelines="1" totallines="26" coveredbranches="0" totalbranches="0" coveredcodeelements="1" fullcoveredcodeelements="1" totalcodeelements="1" />
+    <class name="Wolfgang.TryPattern.Tests.Unit.ThrowingMessageException" coveredlines="7" coverablelines="7" totallines="32" coveredbranches="0" totalbranches="0" coveredcodeelements="4" fullcoveredcodeelements="4" totalcodeelements="4" />
+    <class name="Wolfgang.TryPattern.Tests.Unit.TryRunThrowingMessageTests" coveredlines="21" coverablelines="21" totallines="62" coveredbranches="2" totalbranches="4" coveredcodeelements="5" fullcoveredcodeelements="5" totalcodeelements="5" />
+    <class name="Wolfgang.TryPattern.Tests.Unit.TryRunWhitespaceMessageTests" coveredlines="50" coverablelines="50" totallines="148" coveredbranches="4" totalbranches="8" coveredcodeelements="12" fullcoveredcodeelements="12" totalcodeelements="12" />
+    <class name="Wolfgang.TryPattern.Tests.Unit.ZeroAllocationTests" coveredlines="38" coverablelines="38" totallines="112" coveredbranches="6" totalbranches="6" coveredcodeelements="4" fullcoveredcodeelements="4" totalcodeelements="4" />
+  </assembly>
+</coverage>

@@ -16,7 +16,7 @@
       <meta name="docfx:rel" content="../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/Chris-Wolfgang/Try-Pattern/blob/v0.6.0/docfx_project/docs/getting-started.md/#L1">
+      <meta name="docfx:docurl" content="https://github.com/Chris-Wolfgang/Try-Pattern/blob/v0.6.1/docfx_project/docs/getting-started.md/#L1">
       <meta name="loc:inThisArticle" content="In this article">
       <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
       <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
@@ -81,7 +81,7 @@
 
 <h2 id="prerequisites">Prerequisites</h2>
 <ul>
-<li>.NET 11 SDK (11.0.100 or later; required to build and test this repository, because <code>global.json</code> pins it and the library multi-targets .NET 11.0)</li>
+<li>.NET 11 SDK (11.0.100 or later) to build and test this repository, because <code>global.json</code> pins it. That is a build-tool requirement only; using the package needs no particular SDK beyond what your own project targets</li>
 <li>Any project targeting .NET Framework 4.6.2+, .NET Standard 2.0, .NET 8.0, .NET 10.0, or .NET 11.0</li>
 </ul>
 <h2 id="installation">Installation</h2>
@@ -92,7 +92,7 @@
 <pre><code class="lang-bash">dotnet add package Wolfgang.TryPattern
 </code></pre>
 <h3 id="packagereference">PackageReference</h3>
-<pre><code class="lang-xml">&lt;PackageReference Include=&quot;Wolfgang.TryPattern&quot; Version=&quot;0.5.0&quot; /&gt;
+<pre><code class="lang-xml">&lt;PackageReference Include=&quot;Wolfgang.TryPattern&quot; Version=&quot;0.6.1&quot; /&gt;
 </code></pre>
 <h2 id="basic-usage">Basic Usage</h2>
 <h3 id="running-an-action">Running an Action</h3>
@@ -123,7 +123,7 @@ else
 <p><code>Try.RunAsync</code> has three overloads: <code>Action</code> (run on the thread pool), <code>Func&lt;Task&lt;T&gt;&gt;</code> and <code>Func&lt;Task&gt;</code>.</p>
 <p>An async lambda that returns a value binds to <code>Try.RunAsync&lt;T&gt;(Func&lt;Task&lt;T&gt;&gt;, CancellationToken)</code>, which awaits it and returns a <code>Result&lt;T&gt;</code>:</p>
 <pre><code class="lang-csharp">var result = await Try.RunAsync(
-    () =&gt; httpClient.GetStringAsync(url)
+    async () =&gt; await httpClient.GetStringAsync(url)
 );
 
 if (result.Succeeded)
@@ -144,7 +144,7 @@ if (!result.Succeeded)
 </code></pre>
 <p>Async operations support cancellation:</p>
 <pre><code class="lang-csharp">var result = await Try.RunAsync(
-    () =&gt; httpClient.GetStringAsync(url),
+    async () =&gt; await httpClient.GetStringAsync(url),
     cancellationToken
 );
 </code></pre>
@@ -204,7 +204,7 @@ public Result&lt;decimal&gt; CalculateDiscount(Order order)
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/Chris-Wolfgang/Try-Pattern/blob/v0.6.0/docfx_project/docs/getting-started.md/#L1" class="edit-link">Edit this page</a>
+          <a href="https://github.com/Chris-Wolfgang/Try-Pattern/blob/v0.6.1/docfx_project/docs/getting-started.md/#L1" class="edit-link">Edit this page</a>
         </div>
 
         <div class="next-article d-print-none border-top" id="nextArticle"></div>

@@ -16,7 +16,7 @@
       <meta name="docfx:rel" content="../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/Chris-Wolfgang/Try-Pattern/new/v0.6.0/apiSpec/new?filename=Wolfgang_TryPattern_Try.md&amp;value=---%0Auid%3A%20Wolfgang.TryPattern.Try%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">
+      <meta name="docfx:docurl" content="https://github.com/Chris-Wolfgang/Try-Pattern/new/v0.6.1/apiSpec/new?filename=Wolfgang_TryPattern_Try.md&amp;value=---%0Auid%3A%20Wolfgang.TryPattern.Try%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">
       <meta name="loc:inThisArticle" content="In this article">
       <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
       <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
@@ -82,7 +82,7 @@
 
   <h1 id="Wolfgang_TryPattern_Try" data-uid="Wolfgang.TryPattern.Try" class="text-break">
     <span dir="auto">Class Try</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Try-Pattern/blob/v0.6.0/src/Wolfgang.TryPattern/Try.cs/#L26"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Try-Pattern/blob/v0.6.1/src/Wolfgang.TryPattern/Try.cs/#L26"><i class="bi bi-code-slash"></i></a>
   </h1>
 
   <div class="facts text-secondary">
@@ -145,7 +145,7 @@ of the function if successful or an error message if the action/function failed.
   <h2 id="Wolfgang_TryPattern_Try_remarks">Remarks</h2>
   <div class="markdown level0 remarks"><p>When an exception is caught, the failed <a class="xref" href="Wolfgang.TryPattern.Result.html">Result</a>'s <a class="xref" href="Wolfgang.TryPattern.Result.html#Wolfgang_TryPattern_Result_ErrorMessage">ErrorMessage</a>
 is the exception's <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.exception.message">Message</a>. If that message is null, empty, or
-whitespace (which <a class="xref" href="Wolfgang.TryPattern.Result.html#Wolfgang_TryPattern_Result_Failure_System_String_">Failure(string)</a> would reject), the exception's type
+whitespace (which <a class="xref" href="Wolfgang.TryPattern.Result.html#Wolfgang_TryPattern_Result_Failure_System_String_">Failure(string)</a> would reject), or reading it throws, the exception's type
 name (for example <code>InvalidOperationException</code>) is used instead, so these methods never
 throw from inside their own <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/try-catch">catch</a> block.</p>
 <p>
@@ -165,7 +165,7 @@ cancellation reaches the caller.
 
   <h3 id="Wolfgang_TryPattern_Try_Run_System_Action_" data-uid="Wolfgang.TryPattern.Try.Run(System.Action)">
     <span dir="auto">Run(Action?)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Try-Pattern/blob/v0.6.0/src/Wolfgang.TryPattern/Try.cs/#L52"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Try-Pattern/blob/v0.6.1/src/Wolfgang.TryPattern/Try.cs/#L52"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Executes the specified action, catching any exception that may occur.</p>
@@ -224,7 +224,7 @@ must propagate to the caller.</p>
 
   <h3 id="Wolfgang_TryPattern_Try_Run__1_System_Func___0__" data-uid="Wolfgang.TryPattern.Try.Run``1(System.Func{``0})">
     <span dir="auto">Run&lt;T&gt;(Func&lt;T&gt;?)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Try-Pattern/blob/v0.6.0/src/Wolfgang.TryPattern/Try.cs/#L103"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Try-Pattern/blob/v0.6.1/src/Wolfgang.TryPattern/Try.cs/#L103"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Executes the specified function and returns its result, catching any exception that may occur.</p>
@@ -294,7 +294,7 @@ Every exception, including <a class="xref" href="https://learn.microsoft.com/dot
 
   <h3 id="Wolfgang_TryPattern_Try_RunAsync_System_Action_System_Threading_CancellationToken_" data-uid="Wolfgang.TryPattern.Try.RunAsync(System.Action,System.Threading.CancellationToken)">
     <span dir="auto">RunAsync(Action?, CancellationToken)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Try-Pattern/blob/v0.6.0/src/Wolfgang.TryPattern/Try.cs/#L185"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Try-Pattern/blob/v0.6.1/src/Wolfgang.TryPattern/Try.cs/#L185"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Executes the specified action asynchronously, catching any exception that may occur.</p>
@@ -375,7 +375,7 @@ the token and threw).</p>
 
   <h3 id="Wolfgang_TryPattern_Try_RunAsync_System_Func_System_Threading_Tasks_Task__System_Threading_CancellationToken_" data-uid="Wolfgang.TryPattern.Try.RunAsync(System.Func{System.Threading.Tasks.Task},System.Threading.CancellationToken)">
     <span dir="auto">RunAsync(Func&lt;Task&gt;?, CancellationToken)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Try-Pattern/blob/v0.6.0/src/Wolfgang.TryPattern/Try.cs/#L270"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Try-Pattern/blob/v0.6.1/src/Wolfgang.TryPattern/Try.cs/#L270"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Executes the specified asynchronous function that produces no value, catching any exception
@@ -471,8 +471,8 @@ ambiguous; cast it, as in <code>Try.RunAsync((Action)null!)</code>.
   <a id="Wolfgang_TryPattern_Try_RunAsync_" data-uid="Wolfgang.TryPattern.Try.RunAsync*" data-overload></a>
 
   <h3 id="Wolfgang_TryPattern_Try_RunAsync__1_System_Func_System_Threading_Tasks_Task___0___System_Threading_CancellationToken_" data-uid="Wolfgang.TryPattern.Try.RunAsync``1(System.Func{System.Threading.Tasks.Task{``0}},System.Threading.CancellationToken)">
-    <span dir="auto">RunAsync&lt;T&gt;(Func&lt;Task&lt;T?&gt;&gt;?, CancellationToken)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Try-Pattern/blob/v0.6.0/src/Wolfgang.TryPattern/Try.cs/#L330"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">RunAsync&lt;T&gt;(Func&lt;Task&lt;T&gt;&gt;?, CancellationToken)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Try-Pattern/blob/v0.6.1/src/Wolfgang.TryPattern/Try.cs/#L330"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Executes the specified asynchronous function, catching any exception that may occur.</p>
@@ -480,7 +480,8 @@ ambiguous; cast it, as in <code>Try.RunAsync((Action)null!)</code>.
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static Task&lt;Result&lt;T?&gt;&gt; RunAsync&lt;T&gt;(Func&lt;Task&lt;T?&gt;&gt;? function, CancellationToken token = default)</code></pre>
+    <pre><code class="lang-csharp hljs">[SuppressMessage(&quot;ApiDesign&quot;, &quot;RS0026:Do not add multiple public overloads with optional parameters&quot;, Justification = &quot;A shipped overload whose parameter annotation changed, not a new one. The RunAsync overloads all take an optional token; the delegate types (Action, Func&lt;Task&gt;, Func&lt;Task&lt;T&gt;&gt;) differ, so the optional token cannot make a call ambiguous.&quot;)]
+public static Task&lt;Result&lt;T?&gt;&gt; RunAsync&lt;T&gt;(Func&lt;Task&lt;T&gt;&gt;? function, CancellationToken token = default)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -541,7 +542,7 @@ exception's message (or its type name when the message is null, empty, or whites
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/Chris-Wolfgang/Try-Pattern/blob/v0.6.0/src/Wolfgang.TryPattern/Try.cs/#L26" class="edit-link">Edit this page</a>
+          <a href="https://github.com/Chris-Wolfgang/Try-Pattern/blob/v0.6.1/src/Wolfgang.TryPattern/Try.cs/#L26" class="edit-link">Edit this page</a>
         </div>
 
 
